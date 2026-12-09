@@ -1,0 +1,2181 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<script>
+(function(){var t="light";try{var s=window.localStorage.getItem("sf-theme");if(s==="light"||s==="dark"){t=s;}else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){t="dark";}}catch(e){if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches){t="dark";}}document.documentElement.setAttribute("data-theme",t);})();
+</script>
+<link rel="icon" href="data:," />
+<title>Simulador de Finanças por Nicho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{ color-scheme:light;
+    --bg:#f7faf7; --panel:#ffffff; --panel-2:#e6ede7; --ink:#13211a; --muted:#5a6b60; --line:#d3ddd4;
+    --accent:#0f6b4f; --accent-2:#0b4d38; --lime:#c6e86a; --amber:#e9a23b; --red:#c0392b; --red-bg:#fdecea;
+    --green-bg:#e3f2e7; --shadow:0 10px 30px rgba(19,33,26,.08); --radius:18px;
+  }
+  :root[data-theme="dark"]{ color-scheme:dark; --bg:#0e1712; --panel:#16241c; --panel-2:#1c2f24; --ink:#eef5ef; --muted:#a7bbae; --line:#2a3f32; --accent:#3ec48d; --accent-2:#8fe0b6; --lime:#c6e86a; --shadow:0 10px 30px rgba(0,0,0,.35); --green-bg:#173325; --red-bg:#3a1e1a; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  h1,h2,h3{font-family:"Archivo",sans-serif;line-height:.95;letter-spacing:-.02em;margin:0}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 48px}
+  .hero{background:var(--accent-2);color:#eef7f0;border-radius:24px;padding:28px 26px 24px;position:relative;overflow:hidden}
+  :root[data-theme="dark"] .hero{background:#143527}
+  .hero:after{content:"";position:absolute;right:-40px;top:-60px;width:280px;height:280px;border-radius:50%;border:44px solid rgba(198,232,106,.22)}
+  .hero p.lead{max-width:700px;color:#cfe6d6;font-size:1.02rem;margin:12px 0 0;position:relative;z-index:1}
+  .hero h1{font-size:clamp(2rem,5.5vw,3.4rem);font-weight:900;max-width:740px;position:relative;z-index:1}
+  .hero h1 em{font-style:normal;color:var(--lime)}
+  .hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative;z-index:1}
+  .hero-tags span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:7px 11px;border-radius:999px;font-size:.82rem;font-weight:600}
+  .hero-note{margin-top:14px;font-size:.83rem;color:#a9cbb4;position:relative;z-index:1;max-width:720px}
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:28px 0 12px;flex-wrap:wrap}
+  .section-head h2{font-size:1.45rem;font-weight:800}
+  .section-head p{margin:4px 0 0;color:var(--muted);font-size:.92rem;max-width:600px}
+  .niche-picker{position:relative;margin-bottom:12px}
+  .niche-toggle{width:100%;display:flex;align-items:center;gap:12px;background:var(--panel);border:1.5px solid var(--accent);border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink);box-shadow:var(--shadow);min-height:68px}
+  .niche-toggle:hover{border-color:var(--accent-2)}
+  .niche-toggle .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center}
+  .niche-toggle .sel-main{flex:1;min-width:0;display:block}
+  .niche-toggle .sel-label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .niche-toggle .sel-name{display:block;font-family:"Archivo",sans-serif;font-weight:800;font-size:1.05rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .niche-toggle .sel-meta{display:block;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .niche-toggle .sel-count{flex:none;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:700;color:var(--accent);background:var(--green-bg);border:1px solid var(--line);padding:5px 8px;border-radius:999px;white-space:nowrap}
+  .niche-toggle .chev{flex:none;color:var(--muted);transition:transform .18s ease;display:grid;place-items:center}
+  .niche-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  @media(max-width:520px){.niche-toggle .sel-count{display:none}.niche-toggle .sel-name{font-size:.98rem}}
+  .niche-panel{display:none;position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(19,33,26,.22);overflow:hidden}
+  .niche-panel.open{display:block}
+  .niche-search{display:flex;align-items:center;gap:10px;padding:6px 14px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel)}
+  .niche-search:focus-within{color:var(--accent)}
+  .niche-search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:1rem;font-family:"Public Sans",sans-serif;padding:10px 0;min-width:0}
+  .niche-search .niche-count{font-size:.78rem;font-weight:700;color:var(--accent);white-space:nowrap}
+  .niche-list{max-height:380px;overflow-y:auto;overscroll-behavior:contain}
+  .niche-group-head{position:sticky;top:0;background:var(--panel-2);color:var(--ink);font-family:"Archivo",sans-serif;font-weight:800;font-size:.8rem;padding:9px 14px 7px;display:flex;justify-content:space-between;gap:10px;z-index:1}
+  .niche-group-head span:last-child{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.72rem;color:var(--muted)}
+  .niche-opt{width:100%;display:flex;align-items:center;gap:11px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 14px;text-align:left;cursor:pointer;color:var(--ink);min-height:56px}
+  .niche-opt:last-child{border-bottom:0}
+  .niche-opt:hover{background:var(--panel-2)}
+  .niche-opt.active{background:var(--green-bg)}
+  .niche-opt .ic{flex:none;width:36px;height:36px;border-radius:10px;background:var(--panel-2);display:grid;place-items:center;color:var(--accent)}
+  .niche-opt.active .ic{background:var(--accent);color:#fff}
+  .niche-opt .opt-main{flex:1;min-width:0}
+  .niche-opt strong{font-family:"Archivo",sans-serif;font-size:.92rem;line-height:1.15;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .niche-opt small{color:var(--muted);font-size:.77rem;line-height:1.3;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .niche-opt .mei{flex:none;font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:700;color:var(--accent);text-align:right;max-width:34%}
+  .niche-opt .check{flex:none;color:var(--accent);font-weight:800}
+  @media(max-width:520px){.niche-opt .mei{display:none}}
+  .niche-empty{background:var(--panel);padding:22px;text-align:center;color:var(--muted);font-size:.92rem}
+  .niche-empty strong{color:var(--ink);display:block;font-family:"Archivo",sans-serif;margin-bottom:4px}
+  .niche-empty button{margin-top:10px}
+  .grid{display:grid;grid-template-columns:410px 1fr;gap:16px;align-items:start;margin-top:16px}
+  .grid>*,.cols2>*,.kpis>*{min-width:0}
+  .card{min-width:0}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card + .card{margin-top:14px}
+  .card h3{font-size:1.08rem;font-weight:800;margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+  @media(min-width:901px){.sticky{position:sticky;top:14px}}
+  label.flabel{display:block;font-weight:700;font-size:.86rem;margin:16px 0 6px}
+  label.flabel:first-of-type{margin-top:4px}
+  .hint{font-size:.79rem;color:var(--muted);margin-top:4px}
+  .money{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+  .money span{padding:0 12px;font-weight:700;color:var(--muted);border-right:1px solid var(--line);align-self:stretch;display:grid;place-items:center;background:var(--panel-2)}
+  .money input{border:0;outline:0;width:100%;padding:11px 12px;font-size:1.05rem;font-weight:700;font-family:"IBM Plex Mono",monospace;background:transparent;color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--accent);min-height:36px;cursor:pointer}
+  .range-row{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted)} .range-row b{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+  .regimes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .regime-btn{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 10px;text-align:left;cursor:pointer;color:var(--ink);min-height:58px}
+  .regime-btn strong{display:block;font-size:.9rem} .regime-btn small{color:var(--muted);font-size:.76rem;line-height:1.3;display:block;margin-top:2px}
+  .regime-btn.active{border-color:var(--accent);background:var(--green-bg)}
+  .regime-btn:disabled{opacity:.45;cursor:not-allowed}
+  .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+  .seg button{border:0;background:var(--panel);color:var(--ink);padding:8px 14px;font-weight:700;cursor:pointer;font-size:.85rem;min-height:38px}
+  .seg button.active{background:var(--accent);color:#fff}
+  .preset-box{background:var(--panel-2);border-radius:14px;padding:14px;margin-top:16px}
+  .preset-box h4{margin:0 0 8px;font-size:.88rem;font-family:"Archivo",sans-serif}
+  .brow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.84rem;padding:5px 0;border-bottom:1px dashed var(--line)} .brow:last-child{border:0}
+  .brow .bmoney{display:flex;align-items:center;gap:2px}
+  .brow .bmoney input{width:96px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.84rem;background:var(--panel);color:var(--ink);text-align:right;min-height:32px}
+  .alert{display:none;border-radius:12px;padding:12px 14px;font-size:.88rem;margin-bottom:14px;font-weight:600}
+  .alert.show{display:block}
+  .alert.warn{background:#fff3d6;color:#7a5200;border:1px solid #ecd28a}
+  .alert.bad{background:var(--red-bg);color:var(--red);border:1px solid #e5a49c}
+  .alert.info{background:var(--green-bg);color:var(--ink);border:1px solid var(--line)}
+  :root[data-theme="dark"] .alert.warn{background:#3a2f14;color:#f2cd7a;border-color:#6b5a22}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.kpis{grid-template-columns:1fr}}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel)}
+  .kpi .k{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .kpi .v{font-family:"IBM Plex Mono",monospace;font-size:1.55rem;font-weight:700;margin:5px 0 2px;line-height:1}
+  .kpi .d{font-size:.83rem;color:var(--muted)}
+  .kpi.hero-kpi{background:var(--accent-2);color:#eef7f0;border-color:transparent}
+  .kpi.hero-kpi .k,.kpi.hero-kpi .d{color:#b9d8c2}
+  :root[data-theme="dark"] .kpi.hero-kpi{background:#143527}
+  .kpi.neg .v{color:var(--red)}
+  .verdict{margin-top:12px;border-radius:12px;padding:13px 14px;font-size:.92rem;background:var(--green-bg)}
+  .verdict.bad{background:var(--red-bg)}
+  .be-track{height:14px;background:var(--panel-2);border-radius:99px;position:relative;margin:22px 0 8px}
+  .be-fill{height:100%;background:var(--accent);border-radius:99px;min-width:4px}
+  .be-marker{position:absolute;top:-6px;width:3px;height:26px;background:var(--amber);border-radius:2px}
+  .be-marker:after{content:"ponto de equilíbrio";position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:700;white-space:nowrap;color:var(--muted)}
+  .be-labels{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)} .be-labels b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+  tr.best td{background:var(--green-bg);font-weight:700}
+  tr.blocked td{opacity:.55}
+  tr.blocked td:first-child{text-decoration:line-through}
+  .tag{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--accent);color:#fff;margin-left:6px;vertical-align:middle}
+  .tag.off{background:var(--muted)}
+  .table-scroll{overflow-x:auto;max-width:100%}
+  @media(max-width:640px){
+    .regime-table thead{display:none}
+    .regime-table,.regime-table tbody,.regime-table tr,.regime-table td{display:block;width:100%}
+    .regime-table tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px 10px}
+    .regime-table td{border:0;display:flex;justify-content:space-between;gap:14px;padding:7px 0;text-align:right}
+    .regime-table td:first-child{text-align:left;font-weight:800;font-family:"Archivo",sans-serif;display:block}
+    .regime-table td:before{content:attr(data-l);font-family:"Public Sans",sans-serif;font-weight:600;color:var(--muted);font-size:.82rem;text-align:left}
+    .regime-table td:first-child:before{content:""}
+  }
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+  .btn{border:0;border-radius:11px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:.9rem;min-height:44px}
+  .btn-primary{background:var(--accent);color:#fff} .btn-ghost{background:var(--panel);border:1.5px solid var(--line);color:var(--ink)}
+  .btn:active{transform:scale(.98)}
+  .toast{font-size:.85rem;color:var(--accent);font-weight:700}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.cols2{grid-template-columns:1fr}}
+  .note-list{margin:0;padding-left:18px;font-size:.88rem;color:var(--muted)} .note-list li{margin:5px 0}
+  footer{margin-top:26px;color:var(--muted);font-size:.83rem;border-top:1px solid var(--line);padding-top:16px}
+  footer a{color:var(--accent)}
+  .chart-wrap{width:100%} svg text{font-family:"IBM Plex Mono",monospace}
+  @media(max-width:640px){
+    .proj-table{font-size:.78rem}
+    .proj-table th,.proj-table td{padding:8px 4px}
+    .proj-table th{white-space:normal;line-height:1.25}
+    .proj-table td.num{white-space:normal}
+  }
+  /* DIAGNOSIS */
+  .score-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .score-ring{position:relative;width:128px;height:128px;flex:none}
+  .score-ring svg{transform:rotate(-90deg)}
+  .score-num{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .score-num b{font-family:"IBM Plex Mono",monospace;font-size:2rem;line-height:1;display:block}
+  .score-num span{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .diag-list{margin:10px 0 0;padding-left:18px;font-size:.9rem} .diag-list li{margin:5px 0}
+  .plan-step{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+  .plan-step:last-child{border:0}
+  .plan-step .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.82rem}
+  /* WHAT IF */
+  .wi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  @media(max-width:640px){.wi-grid{grid-template-columns:1fr}}
+  .wi-out{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:640px){.wi-out{grid-template-columns:1fr}}
+  .wi-box{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .wi-box .k{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .wi-box .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.2rem;margin-top:4px}
+  .pos{color:var(--accent)} .negc{color:var(--red)}
+  /* TIMELINE */
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+  @media(max-width:760px){.timeline{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.timeline{grid-template-columns:1fr}}
+  .tl{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--panel)}
+  .tl .yr{font-family:"Archivo",sans-serif;font-weight:900;font-size:1.25rem;color:var(--accent)}
+  .tl p{margin:5px 0 0;font-size:.83rem;color:var(--muted)}
+  .tl .tv{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.95rem;margin-top:8px;color:var(--ink)}
+  select.sel{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.95rem;font-weight:600;background:var(--panel);color:var(--ink)}
+  textarea.code{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;font-family:"IBM Plex Mono",monospace;font-size:.75rem;background:var(--panel);color:var(--ink);min-height:64px;word-break:break-all}
+  .decomp{margin-top:12px}
+  /* ===== Barra fixa, passos no celular, seções colapsáveis ===== */
+  section[id]{scroll-margin-top:136px}
+  .topbar{position:sticky;top:0;z-index:80;background:var(--panel);border-bottom:1.5px solid var(--line);box-shadow:0 4px 18px rgba(19,33,26,.10)}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:8px 14px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .top-niche{display:flex;align-items:center;gap:8px;border:1.5px solid var(--accent);background:var(--green-bg);color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:800;font-family:"Archivo",sans-serif;font-size:.88rem;cursor:pointer;max-width:52vw;min-height:40px}
+  .top-niche .tn-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-niche .tn-change{font-family:"Public Sans",sans-serif;font-size:.72rem;font-weight:700;color:var(--accent);white-space:nowrap}
+  .top-profit{margin-left:auto;text-align:right;line-height:1.15}
+  .top-profit .tp-k{display:block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .top-profit .tp-v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.14rem}
+  .top-profit.pos .tp-v{color:var(--accent)}
+  .top-profit.neg .tp-v{color:var(--red)}
+  :root[data-theme="dark"] .top-profit.pos .tp-v{color:#4ade80}
+  :root[data-theme="dark"] .top-profit.neg .tp-v{color:#ff8f80}
+  .top-topbtn{white-space:nowrap}
+  .top-nav{flex-basis:100%;order:3;display:flex;gap:6px;flex-wrap:wrap}
+  .top-nav a{text-decoration:none;font-size:.82rem;font-weight:700;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);padding:7px 12px;border-radius:999px;white-space:nowrap}
+  .top-nav a:hover{border-color:var(--accent);color:var(--accent)}
+  @media(min-width:901px){.sticky{top:124px}}
+  /* lucro/prejuízo bem visíveis no resultado */
+  .kpi.hero-kpi .v{font-size:1.95rem}
+  .kpi.hero-kpi:not(.neg) .v{color:var(--lime)}
+  .kpi.hero-kpi.neg .v{color:#ff9d8f}
+  .kpi.hero-kpi.neg{background:var(--red);border-color:transparent}
+  :root[data-theme="dark"] .kpi.hero-kpi.neg{background:#5a231c}
+  /* hero compacto (elementos só do celular) */
+  .lead-short{display:none}
+  .hero-cta{display:inline-flex;margin-top:16px;background:var(--lime);color:#13211a;border:0}
+  /* indicador de passos + navegação de passos (todas as telas) */
+  .stepper{display:flex;gap:8px;margin:18px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+  .stepper .st{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:.92rem;font-weight:700;color:var(--muted);padding:10px 8px;border-radius:12px;border-bottom:3px solid transparent}
+  .stepper .st .n{width:32px;height:32px;flex:none;border-radius:50%;background:var(--panel-2);border:1.5px solid var(--line);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-size:.9rem;font-weight:700;color:var(--muted)}
+  .stepper .st.active{color:var(--accent);background:var(--green-bg);border-bottom-color:var(--accent)}
+  .stepper .st.active .n{background:var(--accent);border-color:var(--accent);color:#fff}
+  .stepper .st.done{color:var(--ink)}
+  .stepper .st.done .n{background:var(--green-bg);border-color:var(--accent);color:var(--accent)}
+  .step-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:75;background:var(--panel);border-top:1.5px solid var(--line);padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:10px;align-items:center;box-shadow:0 -6px 20px rgba(19,33,26,.12)}
+  .step-nav-inner{max-width:1180px;margin:0 auto;width:100%;display:flex;gap:10px;align-items:center}
+  .step-nav .btn{flex:1;max-width:340px}
+  .step-nav .btn:first-child{margin-right:auto}
+  .step-nav .btn:last-child{margin-left:auto}
+  .step-nav button:disabled{opacity:.4;cursor:not-allowed}
+  .step-nav-label{font-size:.85rem;font-weight:700;color:var(--muted);white-space:nowrap;text-align:center;flex:1}
+  /* visibilidade por passo — todas as telas */
+  body[data-step="1"] .grid{display:none}
+  body[data-step="1"] footer{display:none}
+  body[data-step="2"] .hero,body[data-step="3"] .hero{display:none}
+  body[data-step="2"] #nicheHead,body[data-step="2"] #nichePicker,body[data-step="2"] footer{display:none}
+  body[data-step="2"] #resultsCol{display:none}
+  body[data-step="3"] #nicheHead,body[data-step="3"] #nichePicker{display:none}
+  body[data-step="3"] #formCol{display:none}
+  body[data-step="2"] .grid,body[data-step="3"] .grid{grid-template-columns:1fr;max-width:920px;margin-left:auto;margin-right:auto}
+  body[data-step="3"] .grid{max-width:1040px}
+  body[data-step="2"] .sticky{position:static}
+  .wrap{padding-bottom:110px}
+  /* DASHBOARD FINAL */
+  .dashboard{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:16px}
+  .dash-hero{background:var(--accent-2);color:#eef7f0;padding:26px 24px 22px;position:relative}
+  :root[data-theme="dark"] .dash-hero{background:#143527}
+  .dash-hero .dash-kicker{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+  .dash-hero h2{font-size:clamp(1.6rem,3.5vw,2.4rem);margin-top:6px}
+  .dash-hero p{color:#cfe6d6;margin:8px 0 0;max-width:640px;font-size:.95rem}
+  .dash-profit{display:flex;flex-wrap:wrap;gap:18px;align-items:end;justify-content:space-between;margin-top:18px}
+  .dash-profit .big{font-family:"IBM Plex Mono",monospace;font-size:clamp(2.4rem,6vw,3.6rem);font-weight:800;line-height:.95;color:var(--lime)}
+  .dash-profit.neg .big{color:#ff9d8f}
+  .dash-profit .lbl{font-size:.82rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#b9d8c2}
+  .dash-score{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;text-align:center;min-width:132px}
+  .dash-score b{font-family:"IBM Plex Mono",monospace;font-size:1.9rem;display:block;line-height:1}
+  .dash-score span{font-size:.78rem;font-weight:700}
+  .dash-best{margin-top:14px;display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(198,232,106,.16);border:1px solid rgba(198,232,106,.35);color:#eef7f0;padding:9px 12px;border-radius:999px;font-size:.88rem;font-weight:700}
+  .dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px}
+  @media(max-width:760px){.dash-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:460px){.dash-grid{grid-template-columns:1fr}}
+  .dash-kpi{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel)}
+  .dash-kpi .k{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dash-kpi .v{font-family:"IBM Plex Mono",monospace;font-weight:800;font-size:1.35rem;margin-top:5px;line-height:1.1}
+  .dash-kpi .d{font-size:.82rem;color:var(--muted);margin-top:4px}
+  .dash-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px 16px}
+  @media(max-width:760px){.dash-cols{grid-template-columns:1fr}}
+  .dash-box{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--panel)}
+  .dash-box h4{font-family:"Archivo",sans-serif;margin:0 0 10px;font-size:1rem}
+  .dash-legend{display:grid;gap:7px;font-size:.88rem;margin-top:10px}
+  .dash-legend div{display:flex;justify-content:space-between;gap:10px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:middle}
+  .dash-bars{display:flex;align-items:end;gap:6px;height:130px;margin-top:8px;border-bottom:1px solid var(--line);padding-top:8px}
+  .dash-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+  .dash-bar i{display:block;width:100%;max-width:34px;border-radius:6px 6px 0 0;background:var(--accent);min-height:4px}
+  .dash-bar.neg i{background:var(--red)}
+  .dash-bar span{font-size:.68rem;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .share-panel{border-top:1px solid var(--line);padding:18px 16px 16px;background:var(--panel-2)}
+  .share-panel h4{font-family:"Archivo",sans-serif;margin:0 0 4px;font-size:1.05rem}
+  .share-panel p{margin:0 0 12px;color:var(--muted);font-size:.88rem}
+  .share-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .share-btn{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:10px 14px;font-weight:800;font-size:.86rem;text-decoration:none;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:42px}
+  .share-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .share-btn.wa{background:#128c4a;color:#fff;border-color:#128c4a}
+  .share-btn.tg{background:#229ed9;color:#fff;border-color:#229ed9}
+  .dash-plan{padding:0 16px 16px}
+  .dash-note{margin:0 16px 16px;border-radius:12px;padding:12px 14px;background:#fff3d6;color:#7a5200;border:1px solid #ecd28a;font-size:.86rem;font-weight:600}
+  :root[data-theme="dark"] .dash-note{background:#3a2f14;color:#f2cd7a;border-color:#6b5a22}
+
+  /* botão flutuante Ver resultado */
+  .float-result{display:none;position:fixed;right:16px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:74;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:13px 20px;font-weight:800;font-size:.95rem;font-family:"Archivo",sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(19,33,26,.35)}
+  .float-result.show{display:inline-flex;align-items:center;gap:6px}
+  @media(min-width:901px){.float-result{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+  /* seções colapsáveis */
+  .collapse-toggle{display:inline-flex;align-items:center;gap:8px;margin:2px 0 4px;background:var(--panel-2);border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.85rem;cursor:pointer;min-height:40px}
+  .collapse-toggle:hover{border-color:var(--accent);color:var(--accent)}
+  .collapse-toggle .ct-chev{transition:transform .18s ease;font-size:.8rem}
+  .collapsible.open .collapse-toggle .ct-chev{transform:rotate(180deg)}
+  .collapsible:not(.open) .collapse-body{display:none}
+  .collapsible.open .collapse-body{margin-top:10px}
+  /* ===== Celular: passos, contraste e fonte ===== */
+  @media(max-width:900px){
+    :root{--muted:#43584b}
+    body{font-size:17px}
+    .wrap{padding:14px 14px 110px}
+    .hint{font-size:.9rem}
+    .card .sub{font-size:.97rem}
+    label.flabel{font-size:.95rem}
+    .kpi .d{font-size:.92rem}
+    .kpi .k{font-size:.84rem}
+    .hero{padding:20px 18px 18px;border-radius:18px}
+    .hero h1{font-size:1.65rem;line-height:1.05}
+    .hero p.lead,.hero-tags,.hero-note{display:none}
+    .lead-short{display:block;margin:10px 0 0;color:#e6f2e9;font-size:1rem;line-height:1.45;position:relative;z-index:1;max-width:520px}
+    .hero-cta{display:inline-flex;margin-top:14px;background:var(--lime);color:#13211a;border:0;position:relative;z-index:1}
+    body[data-step="2"] .hero,body[data-step="3"] .hero{display:none}
+    .stepper{gap:6px;margin:14px 0 4px;padding:6px}
+    .stepper .st{flex-direction:column;gap:5px;font-size:.78rem;padding:8px 2px}
+    .stepper .st .n{width:28px;height:28px;font-size:.85rem}
+    .step-nav{padding:10px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .step-nav-label{font-size:.78rem}
+    .step-nav .btn{max-width:none}
+    .grid{grid-template-columns:1fr}
+    section[id]{scroll-margin-top:176px}
+    .top-nav{flex-wrap:wrap;overflow-x:visible;padding-bottom:0}
+    .top-nav a{font-size:.8rem;padding:6px 10px}
+    .top-niche{max-width:44vw;font-size:.82rem}
+    .top-topbtn{padding:9px 11px;font-size:.82rem}
+  }
+  @media(max-width:900px){
+    :root[data-theme="dark"]{--muted:#c2d6c8}
+  }
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+  /* ===== Tema claro/escuro, transições, efeitos e janelas (modais) ===== */
+  #themeBtn{display:inline-grid;place-items:center;padding:9px 11px}
+  #themeBtn svg{display:block}
+  #themeBtn .ic-sun{display:none}
+  :root[data-theme="dark"] #themeBtn .ic-sun{display:block}
+  :root[data-theme="dark"] #themeBtn .ic-moon{display:none}
+  .btn{transition:background-color .18s ease,border-color .18s ease,color .18s ease,filter .18s ease,transform .12s ease,box-shadow .18s ease}
+  .btn:hover{filter:brightness(1.06)}
+  .card{transition:box-shadow .25s ease}
+  @media(hover:hover){.card:hover{box-shadow:0 16px 38px rgba(19,33,26,.14)}}
+  .regime-btn{transition:border-color .18s ease,background-color .18s ease,transform .12s ease}
+  .regime-btn:not(:disabled):hover{border-color:var(--accent)}
+  .regime-btn:not(:disabled):active{transform:scale(.98)}
+  .niche-toggle{transition:border-color .18s ease,box-shadow .18s ease}
+  .niche-opt{transition:background-color .15s ease}
+  .top-nav a{transition:border-color .18s ease,color .18s ease,background-color .18s ease}
+  .collapse-toggle{transition:border-color .18s ease,color .18s ease}
+  .be-fill{transition:width .55s ease}
+  .be-marker{transition:left .55s ease}
+  #scoreArc{transition:stroke-dashoffset .6s ease,stroke .3s ease}
+  @keyframes profitPulse{0%{box-shadow:0 0 0 0 rgba(198,232,106,.45)}100%{box-shadow:0 0 0 14px rgba(198,232,106,0)}}
+  .kpi.hero-kpi.flash{animation:profitPulse .65s ease}
+  @keyframes stepInF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+  @keyframes stepInB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+  body.step-anim-f .grid,body.step-anim-f #nicheHead,body.step-anim-f #nichePicker,body.step-anim-f .hero,body.step-anim-f .stepper,body.step-anim-f .dashboard{animation:stepInF .3s ease}
+  body.step-anim-b .grid,body.step-anim-b #nicheHead,body.step-anim-b #nichePicker,body.step-anim-b .hero,body.step-anim-b .stepper,body.step-anim-b .dashboard{animation:stepInB .3s ease}
+  #chart .cbar{transform-box:fill-box;animation:barGrow .55s ease both}
+  @keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  #chart .cline{stroke-dasharray:1;stroke-dashoffset:1;animation:lineDraw .85s .15s ease both}
+  @keyframes lineDraw{to{stroke-dashoffset:0}}
+  .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  @media(max-width:640px){.tool-grid{grid-template-columns:1fr}}
+  .tool-out{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  @media(max-width:640px){.tool-out{grid-template-columns:1fr}}
+  .tool-box{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--panel-2)}
+  .tool-box .k{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .tool-box .v{font-family:"IBM Plex Mono",monospace;font-weight:800;font-size:1.28rem;margin-top:4px;line-height:1.15}
+  .tool-box .d{font-size:.84rem;color:var(--muted);margin-top:3px}
+  .help-link{background:none;border:0;color:var(--accent);font-weight:700;font-size:.86rem;cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+  .help-link:hover{color:var(--accent-2)}
+  :root[data-theme="dark"] .help-link:hover{color:#b9ecd2}
+  /* janelas (modais) */
+  .modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(8,18,12,.56);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .2s ease}
+  .modal-overlay[hidden]{display:none}
+  .modal-overlay.open{opacity:1}
+  .modal{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:20px;transform:translateY(12px);transition:transform .22s ease}
+  .modal-overlay.open .modal{transform:none}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+  .modal-head h3{font-size:1.18rem;font-weight:800}
+  .modal-close{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel-2);color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .18s ease,color .18s ease}
+  .modal-close:hover{border-color:var(--accent);color:var(--accent)}
+  .modal-body p{font-size:.93rem;margin:0 0 10px}
+  .modal-body h4{font-family:"Archivo",sans-serif;font-size:.98rem;margin:14px 0 4px}
+  .modal-body h4:first-child{margin-top:2px}
+  @media(max-width:640px){
+    .modal-overlay{align-items:flex-end;padding:0}
+    .modal{max-width:none;border-radius:18px 18px 0 0;max-height:88vh;padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+</style>
+</head>
+<body>
+<div class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <button type="button" class="top-niche" id="topNicheBtn" aria-label="Trocar de nicho">
+      <span class="tn-name" id="topNicheName">—</span><span class="tn-change">Trocar nicho</span>
+    </button>
+    <div class="top-profit" id="topProfitWrap"><span class="tp-k">Lucro líquido / mês</span><span class="tp-v" id="topProfit">—</span></div>
+    <button type="button" class="btn btn-ghost top-topbtn" id="topTopBtn">↑ Topo</button>
+    <button type="button" class="btn btn-ghost top-topbtn" id="themeBtn" aria-label="Alternar entre tema claro e escuro" title="Tema claro / escuro">
+      <span class="ic-moon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
+      <span class="ic-sun" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>
+    </button>
+    <nav class="top-nav" aria-label="Seções do simulador">
+      <a href="#simulador" data-nav="simulador">Simulador</a>
+      <a href="#comparar" data-nav="step3">Comparar regimes</a>
+      <a href="#projecao" data-nav="step3">Projeção</a>
+      <a href="#reforma" data-nav="step3" data-open="reforma">Reforma</a>
+      <a href="#diagnostico" data-nav="step3" data-open="diagnostico">Diagnóstico</a>
+      <a href="#ese" data-nav="step3" data-open="ese">E se?</a>
+      <a href="#abrir-negocio" data-nav="step3">Abrir do zero</a>
+      <a href="#preco-ideal" data-nav="step3">Preço ideal</a>
+    </nav>
+  </div>
+</div>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>Quanto sobra no fim do mês <em>no seu negócio?</em></h1>
+    <p class="lead">Simule faturamento, custos, pró-labore e impostos em 29 nichos — comércio, alimentação, serviços e transporte, incluindo os 5 com mais MEI no Brasil, mais um modo personalizado. Veja diagnóstico de saúde financeira, lucro líquido, ponto de equilíbrio, projeção de 12 meses, o efeito da Reforma Tributária (CBS/IBS) e compare MEI, Simples Nacional, Lucro Presumido e Regime Regular com os mesmos números.</p>
+    <div class="hero-tags"><span>Gratuito</span><span>Sem cadastro</span><span>29 nichos</span><span>4 regimes tributários</span><span>Diagnóstico com nota</span><span>Simulador “E se?”</span><span>Projeção de 12 meses</span><span>Modo Reforma CBS/IBS</span></div>
+    <p class="hero-note">Contagens de MEI ativos: Mapa de Empresas, Ministério do Empreendedorismo, 2º quadrimestre de 2025. Valores de impostos são estimativas simplificadas para planejamento — não substituem o cálculo oficial nem um contador.</p>
+    <p class="lead-short">Escolha o nicho, informe faturamento e custos e veja lucro, impostos e diagnóstico do seu negócio — gratuito e sem cadastro.</p>
+    <button type="button" class="btn hero-cta" id="heroStartBtn">Começar a simulação →</button>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="Passos da simulação">
+    <div class="st" data-st="1"><span class="n">1</span><span class="t">Escolher nicho</span></div>
+    <div class="st" data-st="2"><span class="n">2</span><span class="t">Informar números</span></div>
+    <div class="st" data-st="3"><span class="n">3</span><span class="t">Ver resultado</span></div>
+  </nav>
+
+  <div class="section-head" id="nicheHead">
+    <div><h2>1 · Escolha o nicho</h2><p>Toque no botão abaixo para trocar de nicho. São 28 nichos prontos, em comércio, alimentação, serviços e transporte, mais o modo personalizado. Cada um já vem com valores típicos — você ajusta tudo depois. Trocar de nicho pede confirmação se você já mexeu nos números.</p></div>
+  </div>
+  <div class="niche-picker" id="nichePicker">
+    <button type="button" class="niche-toggle" id="nicheToggle" aria-haspopup="listbox" aria-expanded="false" aria-controls="nichePanel">
+      <span class="ic" id="nicheSelIcon" aria-hidden="true"></span>
+      <span class="sel-main">
+        <span class="sel-label">Nicho selecionado</span>
+        <span class="sel-name" id="nicheSelName">—</span>
+        <span class="sel-meta" id="nicheSelMeta">—</span>
+      </span>
+      <span class="sel-count">29 nichos</span>
+      <span class="chev" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+    </button>
+    <div class="niche-panel" id="nichePanel">
+      <div class="niche-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input type="search" id="nicheSearch" placeholder="Buscar nicho — ex.: farmácia, pet shop, transporte, padaria…" aria-label="Buscar nicho">
+        <span class="niche-count mono" id="nicheCount" role="status"></span>
+      </div>
+      <div class="niche-list" id="nicheList" role="listbox" aria-label="Lista de nichos"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="sticky" id="formCol">
+      <section class="card" id="simulador" aria-label="Dados da simulação">
+        <h3 id="formTitle">2 · Seus números</h3>
+        <p class="sub" id="formSub"></p>
+
+        <div id="outroBox" style="display:none">
+          <label class="flabel" for="outroType">Tipo de atividade (nicho personalizado)</label>
+          <select class="sel" id="outroType">
+            <option value="servico">Serviços</option>
+            <option value="comercio">Comércio</option>
+            <option value="construcao">Construção / obras</option>
+          </select>
+          <p class="hint">Define o anexo do Simples, o Fator R e as alíquotas estimadas dos outros regimes.</p>
+        </div>
+
+        <label class="flabel" for="revenue">Faturamento mensal</label>
+        <div class="money"><span>R$</span><input id="revenue" type="number" min="0" step="100" inputmode="decimal"></div>
+        <input type="range" id="revenueRange" min="1000" max="250000" step="500" aria-label="Ajustar faturamento">
+        <div class="range-row"><span>R$ 1 mil</span><span>R$ 250 mil</span></div>
+
+        <label class="flabel" for="fixed">Custos fixos por mês</label>
+        <div class="money"><span>R$</span><input id="fixed" type="number" min="0" step="50" inputmode="decimal"></div>
+        <p class="hint">Aluguel, contas, sistema, salários fixos — tudo que você paga mesmo sem vender nada. Edite o detalhamento abaixo ou o total: os dois ficam sincronizados.</p>
+
+        <label class="flabel">Custos variáveis</label>
+        <div class="seg" role="group" aria-label="Unidade do custo variável">
+          <button type="button" id="varModePct" class="active">% do faturamento</button>
+          <button type="button" id="varModeBrl">Valor em R$</button>
+        </div>
+        <div id="varPctWrap">
+          <label class="flabel" for="varPct" style="margin-top:10px">Custo variável — <span class="mono" id="varPctLabel"></span> do faturamento</label>
+          <input type="range" id="varPct" min="0" max="90" step="1">
+          <div class="range-row"><span>0%</span><b id="varValue"></b><span>90%</span></div>
+        </div>
+        <div id="varBrlWrap" style="display:none">
+          <label class="flabel" for="varBrl" style="margin-top:10px">Custo variável por mês</label>
+          <div class="money"><span>R$</span><input id="varBrl" type="number" min="0" step="50" inputmode="decimal"></div>
+          <p class="hint" id="varBrlEquiv"></p>
+        </div>
+        <p class="hint" id="varHint"></p>
+
+        <label class="flabel" for="proLabore">Pró-labore do dono (por mês)</label>
+        <div class="money"><span>R$</span><input id="proLabore" type="number" min="0" step="50" inputmode="decimal"></div>
+        <p class="hint">A retirada oficial do sócio. Conta como custo do negócio, entra na folha para o Fator R e tem INSS próprio (não incluído nesta estimativa).</p>
+
+        <label class="flabel" for="folha">Folha de pagamento — salários + encargos (por mês)</label>
+        <div class="money"><span>R$</span><input id="folha" type="number" min="0" step="50" inputmode="decimal"></div>
+        <p class="hint">Salários e encargos da equipe, sem o pró-labore (ele é somado automaticamente). Usada no Fator R do Simples Nacional.</p>
+        <div class="preset-box" id="fatorBox" style="display:none"></div>
+
+        <label class="flabel">Regime tributário</label>
+        <button type="button" class="help-link" id="regimeHelpBtn">Como funciona cada regime?</button>
+        <div class="regimes" id="regimes"></div>
+        <p class="hint" id="regimeHint"></p>
+
+        <label class="flabel" for="growth">Crescimento mensal esperado — <span class="mono" id="growthLabel"></span></label>
+        <input type="range" id="growth" min="-10" max="10" step="0.5" value="2">
+        <div class="range-row"><span>−10% ao mês</span><span>+10% ao mês</span></div>
+        <p class="hint">Usado na projeção de caixa de 12 meses. Valores negativos simulam queda ou sazonalidade fraca.</p>
+
+        <div class="preset-box" id="presetBox"></div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" id="resetBtn" type="button">Voltar aos valores típicos</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Salvar e compartilhar">
+        <h3>Salvar e compartilhar</h3>
+        <p class="sub">Guarde esta simulação ou mande para outra pessoa abrir com os mesmos números.</p>
+        <div class="actions" style="margin-top:0">
+          <button class="btn btn-primary" id="saveBtn" type="button">Baixar simulação (.json)</button>
+          <button class="btn btn-ghost" id="shareBtn" type="button">Compartilhar simulação</button>
+        </div>
+        <label class="flabel" for="restoreCode">Restaurar de um código</label>
+        <textarea class="code" id="restoreCode" placeholder="Cole aqui o código de uma simulação compartilhada…"></textarea>
+        <div class="actions">
+          <button class="btn btn-ghost" id="restoreBtn" type="button">Restaurar simulação</button>
+          <span class="toast" id="toast2" role="status"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultsCol">
+      <section class="dashboard" id="dashboard" aria-label="Dashboard final da simulação">
+        <div class="dash-hero">
+          <div class="dash-kicker">Passo 3 · Seu resultado</div>
+          <h2 id="dashTitle">Dashboard da simulação</h2>
+          <p id="dashSub">Resumo visual do seu negócio com os números que você informou.</p>
+          <div class="dash-profit" id="dashProfitWrap">
+            <div><div class="lbl">Lucro líquido / mês</div><div class="big" id="dashProfit">—</div><div id="dashProfitD" style="color:#cfe6d6;font-size:.9rem;margin-top:6px"></div></div>
+            <div class="dash-score"><span>Diagnóstico</span><b id="dashScore">—</b><span id="dashScoreGrade">nota</span></div>
+          </div>
+          <div class="dash-best" id="dashBest">Melhor regime: —</div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-kpi"><div class="k">Margem líquida</div><div class="v" id="dashMargin">—</div><div class="d" id="dashMarginD"></div></div>
+          <div class="dash-kpi"><div class="k">Imposto estimado</div><div class="v" id="dashTax">—</div><div class="d" id="dashTaxD"></div></div>
+          <div class="dash-kpi"><div class="k">Ponto de equilíbrio</div><div class="v" id="dashBE">—</div><div class="d" id="dashBED"></div></div>
+          <div class="dash-kpi"><div class="k">Caixa em 12 meses</div><div class="v" id="dashCash12">—</div><div class="d">Soma dos lucros projetados, com o crescimento informado.</div></div>
+        </div>
+        <div class="dash-cols">
+          <div class="dash-box">
+            <h4>Para onde vai o faturamento</h4>
+            <div id="dashPie" style="display:flex;justify-content:center"></div>
+            <div class="dash-legend" id="dashLegend"></div>
+          </div>
+          <div class="dash-box">
+            <h4>Projeção — lucro mês a mês</h4>
+            <div class="dash-bars" id="dashBars"></div>
+            <p class="hint" id="dashBarsNote" style="margin-top:10px"></p>
+            <h4 style="margin-top:16px">Plano em 3 passos</h4>
+            <div id="dashPlan"></div>
+          </div>
+        </div>
+        <div class="dash-note">Estimativas de planejamento, com base nos números informados. Não são cálculo oficial de imposto — valide a troca de regime e valores com um contador.</div>
+        <div class="share-panel">
+          <h4>Compartilhar este resultado</h4>
+          <p>Copie o resumo ou envie direto para as plataformas mais usadas. No Instagram, copie o resumo e cole no app (legenda, Stories ou Direct) — o Instagram não aceita compartilhamento de texto e link direto da web.</p>
+          <div class="share-grid">
+            <button type="button" class="share-btn primary" id="dashPdfBtn">Baixar relatório em PDF</button>
+            <button type="button" class="share-btn primary" id="dashCopyBtn">Copiar resumo</button>
+            <a class="share-btn wa" id="dashWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="share-btn tg" id="dashTg" href="#" target="_blank" rel="noopener">Telegram</a>
+            <a class="share-btn" id="dashFb" href="#" target="_blank" rel="noopener">Facebook</a>
+            <a class="share-btn" id="dashX" href="#" target="_blank" rel="noopener">X</a>
+            <a class="share-btn" id="dashIn" href="#" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="share-btn" id="dashMail" href="#">E-mail</a>
+            <button type="button" class="share-btn" id="dashIgBtn">Instagram — copiar para colar</button>
+            <button type="button" class="share-btn" id="dashJsonBtn">Baixar .json</button>
+            <button type="button" class="share-btn" id="dashCodeBtn">Copiar código</button>
+          </div>
+          <div class="actions" style="margin-top:10px"><span class="toast" id="dashToast" role="status"></span></div>
+        </div>
+      </section>
+
+      <section class="card" id="abrir-negocio" aria-label="Simulador de abrir o negócio do zero">
+        <h3>Abrir o negócio do zero</h3>
+        <p class="sub">Quanto você precisa para começar, quanto sobra por mês e em quanto tempo o investimento volta. Preencha com a sua previsão — não altera a simulação principal acima.</p>
+        <div class="tool-grid">
+          <div>
+            <label class="flabel" for="startInvest">Investimento inicial (R$)</label>
+            <div class="money"><span>R$</span><input id="startInvest" type="number" min="0" step="100" value="30000" inputmode="decimal"></div>
+            <p class="hint">Reforma, equipamentos, estoque inicial, abertura da empresa, taxas e divulgação de lançamento.</p>
+          </div>
+          <div>
+            <label class="flabel" for="startGiro">Capital de giro reservado (R$)</label>
+            <div class="money"><span>R$</span><input id="startGiro" type="number" min="0" step="100" value="10000" inputmode="decimal"></div>
+            <p class="hint">Dinheiro parado para pagar as contas dos primeiros meses até o negócio girar sozinho.</p>
+          </div>
+          <div>
+            <label class="flabel" for="startRevenue">Faturamento mensal esperado (R$)</label>
+            <div class="money"><span>R$</span><input id="startRevenue" type="number" min="0" step="100" value="15000" inputmode="decimal"></div>
+          </div>
+          <div>
+            <label class="flabel" for="startFixed">Custos fixos por mês (R$)</label>
+            <div class="money"><span>R$</span><input id="startFixed" type="number" min="0" step="100" value="4500" inputmode="decimal"></div>
+            <p class="hint">Aluguel, contas, sistemas e salários fixos.</p>
+          </div>
+          <div>
+            <label class="flabel" for="startVarPct">Custos variáveis — % do faturamento</label>
+            <input type="range" id="startVarPct" min="0" max="90" step="1" value="35">
+            <div class="range-row"><span>0%</span><b id="startVarPctLabel">35%</b><span>90%</span></div>
+          </div>
+          <div>
+            <label class="flabel" for="startTaxPct">Imposto estimado — % do faturamento</label>
+            <input type="range" id="startTaxPct" min="0" max="35" step="0.5" value="6">
+            <div class="range-row"><span>0%</span><b id="startTaxPctLabel">6%</b><span>35%</span></div>
+            <p class="hint">Use a alíquota efetiva do regime que você pretende usar.</p>
+          </div>
+          <div>
+            <label class="flabel" for="startProLabore">Pró-labore do dono por mês (R$)</label>
+            <div class="money"><span>R$</span><input id="startProLabore" type="number" min="0" step="100" value="2500" inputmode="decimal"></div>
+          </div>
+          <div>
+            <label class="flabel" for="startGrowth2">Crescimento mensal esperado — <span class="mono" id="startGrowthLabel">2%</span></label>
+            <input type="range" id="startGrowth2" min="-5" max="10" step="0.5" value="2">
+            <div class="range-row"><span>−5% ao mês</span><span>+10% ao mês</span></div>
+            <p class="hint">Usado para estimar quando o acumulado fica positivo, mês a mês.</p>
+          </div>
+        </div>
+        <div class="tool-out">
+          <div class="tool-box"><div class="k">Total para começar</div><div class="v" id="startTotal">—</div><div class="d" id="startTotalD"></div></div>
+          <div class="tool-box"><div class="k">Lucro mensal estimado</div><div class="v" id="startProfit">—</div><div class="d" id="startProfitD"></div></div>
+          <div class="tool-box"><div class="k">Payback — retorno do investimento</div><div class="v" id="startPayback">—</div><div class="d" id="startPaybackD"></div></div>
+          <div class="tool-box"><div class="k">Tempo até ficar lucrativo</div><div class="v" id="startLucrative">—</div><div class="d" id="startLucrativeD"></div></div>
+        </div>
+        <p class="hint" id="startNote" style="margin-top:12px"></p>
+      </section>
+
+      <section class="card" id="preco-ideal" aria-label="Calculadora de preço ideal de venda">
+        <h3>Calculadora de preço ideal de venda</h3>
+        <p class="sub">Informe quanto o produto ou serviço custa para você, os percentuais que saem de cada venda e a margem que você quer ficar. O preço ideal já cobre tudo e deixa a margem.</p>
+        <div class="tool-grid">
+          <div>
+            <label class="flabel" for="priceCost">Custo do produto ou serviço (R$)</label>
+            <div class="money"><span>R$</span><input id="priceCost" type="number" min="0" step="1" value="50" inputmode="decimal"></div>
+            <p class="hint">Quanto você paga ou gasta para entregar 1 unidade: mercadoria, material ou custo direto do serviço.</p>
+          </div>
+          <div>
+            <label class="flabel" for="priceMargin">Margem de lucro desejada — % sobre o preço</label>
+            <input type="range" id="priceMargin" min="0" max="80" step="1" value="20">
+            <div class="range-row"><span>0%</span><b id="priceMarginLabel">20%</b><span>80%</span></div>
+          </div>
+          <div>
+            <label class="flabel" for="priceVarPct">Outros custos variáveis por venda — %</label>
+            <input type="range" id="priceVarPct" min="0" max="60" step="0.5" value="5">
+            <div class="range-row"><span>0%</span><b id="priceVarPctLabel">5%</b><span>60%</span></div>
+            <p class="hint">Taxa de cartão, comissão, embalagem, frete e taxa de aplicativo, somados.</p>
+          </div>
+          <div>
+            <label class="flabel" for="priceTaxPct">Imposto sobre a venda — %</label>
+            <input type="range" id="priceTaxPct" min="0" max="35" step="0.5" value="6">
+            <div class="range-row"><span>0%</span><b id="priceTaxPctLabel">6%</b><span>35%</span></div>
+            <p class="hint">Alíquota efetiva do seu regime sobre aquela venda.</p>
+          </div>
+        </div>
+        <div class="tool-out">
+          <div class="tool-box"><div class="k">Preço ideal de venda</div><div class="v" id="priceIdeal">—</div><div class="d" id="priceIdealD"></div></div>
+          <div class="tool-box"><div class="k">Lucro por venda</div><div class="v" id="priceProfit">—</div><div class="d" id="priceProfitD"></div></div>
+        </div>
+        <div class="decomp" id="priceDecomp"></div>
+        <p class="hint" id="priceNote" style="margin-top:10px"></p>
+      </section>
+
+      <section class="card" id="resultado" aria-label="Resultado da simulação">
+        <h3>3 · Resultado do mês</h3>
+        <p class="sub" id="resultSub"></p>
+        <div class="alert warn" id="meiAlert"></div>
+        <div class="alert bad" id="lossAlert"></div>
+        <div class="kpis">
+          <div class="kpi hero-kpi"><div class="k">Lucro líquido</div><div class="v" id="kProfit">—</div><div class="d" id="kProfitD"></div></div>
+          <div class="kpi"><div class="k">Imposto estimado</div><div class="v" id="kTax">—</div><div class="d" id="kTaxD"></div></div>
+          <div class="kpi"><div class="k">Margem líquida</div><div class="v" id="kMargin">—</div><div class="d" id="kMarginD"></div></div>
+          <div class="kpi"><div class="k">Custos totais</div><div class="v" id="kCosts">—</div><div class="d" id="kCostsD"></div></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+
+        <div>
+          <label class="flabel">Ponto de equilíbrio</label>
+          <div class="be-track"><div class="be-fill" id="beFill"></div><div class="be-marker" id="beMarker"></div></div>
+          <div class="be-labels"><span>Você fatura <b class="mono" id="beNow"></b></span><span>Precisa de <b class="mono" id="beNeed"></b></span></div>
+          <p class="hint" id="beHint"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" id="taxDetailBtn" type="button">Ver detalhes do imposto</button>
+          <button class="btn btn-primary" id="copyBtn" type="button">Copiar resumo da simulação</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+      </section>
+
+      <section class="card collapsible" id="diagnostico" aria-label="Diagnóstico de saúde financeira">
+        <h3>Diagnóstico — saúde financeira</h3>
+        <p class="sub">Nota de 0 a 100 calculada da margem, da folga sobre o ponto de equilíbrio, do peso do custo fixo, da carga de imposto e da situação no limite do MEI.</p>
+        <button type="button" class="collapse-toggle" aria-expanded="false"><span class="ct-label">Mostrar conteúdo</span><span class="ct-chev" aria-hidden="true">▾</span></button>
+        <div class="collapse-body">
+        <div class="score-wrap">
+          <div class="score-ring">
+            <svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="var(--panel-2)" stroke-width="12"/><circle id="scoreArc" cx="64" cy="64" r="54" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
+            <div class="score-num"><div><b id="scoreVal">—</b><span id="scoreGrade">nota</span></div></div>
+          </div>
+          <div style="flex:1;min-width:220px">
+            <strong id="scoreHeadline" style="font-family:Archivo,sans-serif"></strong>
+            <ul class="diag-list" id="diagList"></ul>
+          </div>
+        </div>
+        <h4 style="font-family:Archivo,sans-serif;margin:16px 0 4px;font-size:.95rem">Plano de ação — 3 passos</h4>
+        <div id="planSteps"></div>
+        </div>
+      </section>
+
+      <section class="card collapsible" id="ese" aria-label="Simulador E se">
+        <h3>Simulador “E se?”</h3>
+        <p class="sub">Mexa nos cenários e veja na hora o que acontece com o lucro — sem perder a sua simulação atual.</p>
+        <button type="button" class="collapse-toggle" aria-expanded="false"><span class="ct-label">Mostrar conteúdo</span><span class="ct-chev" aria-hidden="true">▾</span></button>
+        <div class="collapse-body">
+        <div class="wi-grid">
+          <div>
+            <label class="flabel" for="wiPrice">E se o faturamento mudar? <span class="mono" id="wiPriceLabel"></span></label>
+            <input type="range" id="wiPrice" min="-30" max="50" step="1" value="0">
+            <div class="range-row"><span>−30%</span><span>+50%</span></div>
+          </div>
+          <div>
+            <label class="flabel" for="wiFixed">E se o custo fixo mudar? <span class="mono" id="wiFixedLabel"></span></label>
+            <input type="range" id="wiFixed" min="-30" max="40" step="1" value="0">
+            <div class="range-row"><span>−30%</span><span>+40%</span></div>
+          </div>
+          <div>
+            <label class="flabel" for="wiVar">E se o custo variável mudar? <span class="mono" id="wiVarLabel"></span></label>
+            <input type="range" id="wiVar" min="-20" max="20" step="1" value="0">
+            <div class="range-row"><span>−20 p.p.</span><span>+20 p.p.</span></div>
+          </div>
+          <div>
+            <label class="flabel" for="wiHire">E se contratar / novo custo fixo mensal?</label>
+            <div class="money"><span>R$</span><input id="wiHire" type="number" min="0" step="100" value="0" inputmode="decimal"></div>
+            <p class="hint">Ex.: salário + encargos de 1 funcionário novo.</p>
+          </div>
+        </div>
+        <div class="wi-out">
+          <div class="wi-box"><div class="k">Lucro hoje</div><div class="v" id="wiNow">—</div></div>
+          <div class="wi-box"><div class="k">Lucro no cenário</div><div class="v" id="wiNew">—</div></div>
+          <div class="wi-box"><div class="k">Diferença por mês</div><div class="v" id="wiDiff">—</div></div>
+        </div>
+        <p class="hint" id="wiNote"></p>
+        </div>
+      </section>
+
+      <section class="card" id="comparar" aria-label="Comparação de regimes">
+        <h3>Mesmos números, 4 regimes</h3>
+        <p class="sub">Quanto o imposto e o lucro mudam só trocando o regime — com o faturamento e os custos que você informou. Regime indisponível para o seu faturamento nunca é marcado como o melhor.</p>
+        <div class="table-scroll">
+          <table class="regime-table">
+            <thead><tr><th>Regime</th><th class="num">Imposto / mês</th><th class="num">Alíquota efetiva</th><th class="num">Lucro líquido</th></tr></thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+        <p class="hint">MEI tem limite de R$ 81 mil por ano (R$ 6.750/mês em média): acima disso ele sai da comparação. Simples usa as tabelas oficiais dos Anexos I, III, IV e V com parcela a deduzir e Fator R quando o nicho permite. Lucro Presumido e Regime Regular são estimativas médias por tipo de atividade — o valor real depende de créditos, município e folha.</p>
+      </section>
+
+      <section class="card" id="projecao" aria-label="Projeção de caixa">
+        <h3>Projeção de caixa — 12 meses</h3>
+        <p class="sub" id="projSub"></p>
+        <div class="chart-wrap" id="chart"></div>
+        <div class="table-scroll" style="margin-top:10px">
+          <table class="proj-table">
+            <thead><tr><th>Mês</th><th class="num">Faturamento</th><th class="num">Lucro do mês</th><th class="num">Caixa acumulado</th></tr></thead>
+            <tbody id="projBody"></tbody>
+          </table>
+        </div>
+        <p class="hint">Barras (lucro do mês) e linha (caixa acumulado) usam escalas próprias — repare nos valores máximos de cada eixo no gráfico. A soma dos lucros mensais exibidos fecha exatamente com o caixa acumulado final.</p>
+      </section>
+
+      <section class="card collapsible" id="reforma" aria-label="Reforma Tributária CBS e IBS">
+        <h3>Reforma Tributária — modo CBS/IBS (LC 214/2025)</h3>
+        <p class="sub">CBS (federal) e IBS (estados e municípios) substituem PIS/COFINS, ICMS e ISS entre 2026 e 2033. Abaixo, a estimativa da carga sobre o consumo do seu negócio em cada fase da transição, comparada com a carga atual estimada.</p>
+        <button type="button" class="help-link" id="cbsHelpBtn">O que é CBS/IBS?</button>
+        <button type="button" class="collapse-toggle" aria-expanded="false"><span class="ct-label">Mostrar conteúdo</span><span class="ct-chev" aria-hidden="true">▾</span></button>
+        <div class="collapse-body">
+        <div class="actions" style="margin-top:0">
+          <div class="seg" role="group" aria-label="Comparar reforma">
+            <button type="button" id="rfToday" class="active">Imposto hoje</button>
+            <button type="button" id="rf2033">Em 2033 (sistema novo)</button>
+          </div>
+        </div>
+        <div class="kpis" style="margin-top:12px">
+          <div class="kpi"><div class="k" id="rfTaxK">Imposto estimado hoje</div><div class="v" id="rfTax">—</div><div class="d" id="rfTaxD"></div></div>
+          <div class="kpi"><div class="k" id="rfProfitK">Lucro estimado hoje</div><div class="v" id="rfProfit">—</div><div class="d" id="rfProfitD"></div></div>
+        </div>
+        <div class="timeline" id="timeline"></div>
+        <p class="hint">Estimativa simplificada: no sistema novo, CBS+IBS cheios somam cerca de 26,5% sobre o valor agregado (faturamento menos custos variáveis com crédito). Na transição, a carga mistura o sistema atual e o novo. Quem está no Simples Nacional mantém o recolhimento unificado, com opção de apurar CBS/IBS por fora para gerar crédito aos clientes. Confirme os percentuais oficiais nas calculadoras da Receita Federal.</p>
+        </div>
+      </section>
+
+      <div class="cols2">
+        <section class="card">
+          <h3>Como cada regime foi estimado</h3>
+          <ul class="note-list">
+            <li><strong>MEI:</strong> DAS fixo mensal (INSS + ICMS ou ISS, valores de 2025 sobre o salário mínimo de R$ 1.518). Indisponível acima de R$ 81 mil/ano.</li>
+            <li><strong>Simples Nacional:</strong> alíquota efetiva pela receita acumulada em 12 meses, com anexo do nicho e parcela a deduzir. Para serviços elegíveis, o <strong>Fator R</strong> (folha de 12 meses ÷ receita de 12 meses) decide entre Anexo III (≥ 28%) e Anexo V (&lt; 28%).</li>
+            <li><strong>Lucro Presumido:</strong> decomposto em PIS/COFINS cumulativo (3,65%), IRPJ e CSLL sobre a base presumida (8%/12% no comércio, 32%/32% em serviços) e ISS médio de 3% nos serviços.</li>
+            <li><strong>Regime Regular:</strong> decomposto em PIS/COFINS e ICMS/ISS efetivos após créditos estimados, mais IRPJ/CSLL de 34% sobre o lucro, quando há lucro.</li>
+            <li><strong>Reforma Tributária (LC 214/2025):</strong> CBS e IBS entram em transição a partir de 2026 e substituem gradualmente PIS/COFINS, ICMS e ISS até 2033.</li>
+          </ul>
+        </section>
+        <section class="card">
+          <h3>Antes de decidir</h3>
+          <ul class="note-list">
+            <li>Margem saudável varia por nicho: varejo trabalha com margem líquida menor e giro maior; serviço autônomo costuma ter margem maior e teto de escala menor.</li>
+            <li>Se o ponto de equilíbrio fica acima de 85% do seu faturamento, qualquer mês fraco vira prejuízo — revise custo fixo primeiro.</li>
+            <li>Pró-labore não é lucro: é a sua remuneração como sócio. Lucro de verdade é o que sobra depois dele.</li>
+            <li>Trocar de regime sem olhar folha de pagamento, pró-labore, Fator R e créditos costuma sair caro. Valide a simulação com um contador antes de mudar.</li>
+            <li>Guarde o caixa acumulado da projeção como meta de reserva: de 2 a 3 meses de custo fixo é o colchão mínimo recomendado para negócio pequeno.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Fontes: contagens de MEI — <a href="https://www.gov.br/empresas-e-negocios/pt-br/mapa-de-empresas" target="_blank" rel="noopener">Mapa de Empresas</a> (Ministério do Empreendedorismo), 2º quadrimestre de 2025. Tabelas do Simples Nacional e Fator R — <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm" target="_blank" rel="noopener">LC 123/2006</a>, Anexos I, III, IV e V. DAS-MEI — valores 2025. Reforma Tributária do Consumo — <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm" target="_blank" rel="noopener">LC 214/2025</a> e calculadoras oficiais da Receita Federal (<a href="https://github.com/ReceitaFederal" target="_blank" rel="noopener">github.com/ReceitaFederal</a>). Simulação gratuita, sem cadastro, feita para planejamento: os números não são cálculo oficial de imposto.
+  </footer>
+</div>
+
+<div class="step-nav" id="stepNav">
+  <div class="step-nav-inner">
+  <button type="button" class="btn btn-ghost" id="stepBackBtn">← Voltar</button>
+  <span class="step-nav-label" id="stepNavLabel">Passo 1 de 3</span>
+  <button type="button" class="btn btn-primary" id="stepNextBtn">Avançar →</button>
+  </div>
+</div>
+<button type="button" class="float-result" id="floatResultBtn">Ver resultado ↓</button>
+
+<div class="modal-overlay" id="taxModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taxModalTitle">
+    <div class="modal-head"><h3 id="taxModalTitle">Detalhes do imposto</h3><button type="button" class="modal-close" data-close aria-label="Fechar janela">×</button></div>
+    <div class="modal-body"><div class="decomp" id="taxDecomp" style="margin-top:0"></div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="regimeModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regimeModalTitle">
+    <div class="modal-head"><h3 id="regimeModalTitle">Como funciona cada regime</h3><button type="button" class="modal-close" data-close aria-label="Fechar janela">×</button></div>
+    <div class="modal-body">
+      <h4>MEI</h4>
+      <p>Guia fixa mensal (DAS) com INSS mais ICMS ou ISS, sem variar com o faturamento. Só vale até R$ 81 mil de faturamento por ano — passou disso, é preciso migrar de regime.</p>
+      <h4>Simples Nacional</h4>
+      <p>Guia única calculada sobre o faturamento, com alíquota que sobe por faixas conforme a receita dos últimos 12 meses e o anexo da atividade. Em serviços elegíveis, o Fator R (folha ÷ receita) decide entre o Anexo III, mais barato, e o Anexo V.</p>
+      <h4>Lucro Presumido</h4>
+      <p>O imposto é calculado sobre um percentual presumido do faturamento (base de 8% no comércio e 32% em serviços para IRPJ/CSLL), mais PIS/COFINS cumulativo de 3,65% e ISS nos serviços. Não depende do lucro real do negócio.</p>
+      <h4>Regime Regular</h4>
+      <p>PIS/COFINS e ICMS/ISS com direito a créditos sobre compras, e IRPJ/CSLL de 34% sobre o lucro de verdade. Costuma compensar quando a margem é baixa ou há muito custo creditável — e exige contabilidade completa.</p>
+      <p class="hint">As estimativas deste simulador são simplificadas, para planejamento. A escolha do regime deve ser validada com um contador.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cbsModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cbsModalTitle">
+    <div class="modal-head"><h3 id="cbsModalTitle">O que é CBS/IBS?</h3><button type="button" class="modal-close" data-close aria-label="Fechar janela">×</button></div>
+    <div class="modal-body">
+      <p>São os dois novos impostos sobre o consumo criados pela Reforma Tributária (LC 214/2025), que simplificam o sistema atual:</p>
+      <h4>CBS — Contribuição sobre Bens e Serviços</h4>
+      <p>Imposto federal que substitui PIS e COFINS.</p>
+      <h4>IBS — Imposto sobre Bens e Serviços</h4>
+      <p>Imposto de estados e municípios que substitui ICMS e ISS.</p>
+      <h4>Como funciona</h4>
+      <p>Os dois incidem sobre o valor agregado (o que você vende menos o que comprou com crédito), com crédito amplo sobre as compras do negócio. Somados, na fase cheia, ficam em torno de 26,5%. A troca é gradual, de 2026 a 2033: a cada ano o sistema novo ganha peso e o antigo perde, até o antigo ser extinto.</p>
+      <p>Quem está no Simples Nacional mantém o recolhimento pela guia única, com a opção de apurar CBS/IBS por fora para gerar crédito aos clientes. Na seção Reforma Tributária você vê a estimativa ano a ano para os seus números.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="nicheModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nicheModalTitle">
+    <div class="modal-head"><h3 id="nicheModalTitle">Trocar de nicho?</h3><button type="button" class="modal-close" data-close aria-label="Fechar janela">×</button></div>
+    <div class="modal-body">
+      <p>Você ajustou os números desta simulação. Trocar de nicho substitui esses valores pelos valores típicos do novo nicho.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="nicheYes" type="button">Trocar mesmo assim</button>
+        <button class="btn btn-ghost" id="nicheNo" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="shareModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-head"><h3 id="shareModalTitle">Salvar e compartilhar</h3><button type="button" class="modal-close" data-close aria-label="Fechar janela">×</button></div>
+    <div class="modal-body">
+      <p>Este código guarda todos os números da simulação atual. Envie o código para outra pessoa colar em “Restaurar de um código”, no cartão Salvar e compartilhar — ela abre a simulação com os mesmos números. Se preferir, baixe o arquivo da simulação. Para mandar o endereço desta página, use o botão de compartilhar do próprio aplicativo.</p>
+      <label class="flabel" for="shareCode">Código da simulação</label>
+      <textarea class="code" id="shareCode" readonly style="min-height:96px"></textarea>
+      <div class="actions">
+        <button class="btn btn-primary" id="shareCopyBtn" type="button">Copiar código</button>
+        <button class="btn btn-ghost" id="shareDownloadBtn" type="button">Baixar simulação (.json)</button>
+        <span class="toast" id="toast3" role="status"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var NICHES = [
+  { id:"beleza", name:"Cabeleireiros, manicure e pedicure", short:"Beleza e estética", mei:"768.830 MEI ativos", type:"servico", anexo:"III", fatorR:false,
+    revenue:8500, fixed:2800, varPct:22, das:80.90, proLabore:0, folha:0,
+    desc:"Serviço por atendimento: o dinheiro entra por cliente atendido e sai em produto, comissão e estrutura do salão.",
+    varHint:"Produtos (tintura, esmalte, tratamento), comissão de profissionais parceiros e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do salão / cadeira",1500],["Energia e água",350],["Produtos de uso fixo e limpeza",330],["Sistema de agenda e celular",120],["Outros (contador, taxas)",500]],
+    tip:"Quem atende sozinho costuma ter custo fixo bem menor — baixe o aluguel se você trabalha em casa ou por cadeira." },
+  { id:"vestuario", name:"Comércio varejista de vestuário e acessórios", short:"Loja de roupas", mei:"661.519 MEI ativos", type:"comercio", anexo:"I", fatorR:false,
+    revenue:22000, fixed:6200, varPct:52, das:76.90, proLabore:3000, folha:1800,
+    desc:"Varejo de mercadoria: a maior fatia do faturamento vai para recomprar o estoque. Margem se ganha na precificação e no giro.",
+    varHint:"Custo da mercadoria vendida (compra das peças), embalagem, frete e taxa de cartão / marketplace.",
+    fixedBreakdown:[["Aluguel da loja",3000],["Marketing e redes sociais",800],["Energia e água",400],["Sistema e outros",200],["Outros (contador, taxas)",0]],
+    tip:"A folha de funcionários entra no campo de folha de pagamento, não no custo fixo. Com custo variável de 52%, seu markup médio está perto de 2,1x sobre o custo da peça." },
+  { id:"promocao", name:"Promoção de vendas", short:"Promoção de vendas", mei:"586.726 MEI ativos", type:"servico", anexo:"III", fatorR:true,
+    revenue:6000, fixed:900, varPct:15, das:80.90, proLabore:2500, folha:0,
+    desc:"Trabalho autônomo de divulgação e venda para outras empresas: pouco custo fixo, sem estoque, renda ligada a contrato e comissão. Atividade sujeita ao Fator R no Simples.",
+    varHint:"Deslocamento por ação, material de divulgação, brindes e ferramentas pagas por campanha.",
+    fixedBreakdown:[["Transporte fixo / combustível base",300],["Celular e internet",200],["Sistema e ferramentas",100],["Outros (contador, taxas)",300]],
+    tip:"Sem loja e sem estoque, o risco está na concentração: se um cliente só responde por mais da metade do faturamento, trate isso como custo escondido. Olho no Fator R: pró-labore maior pode te levar ao Anexo III." },
+  { id:"obras", name:"Obras de alvenaria", short:"Obras e pedreiro", mei:"497.295 MEI ativos", type:"construcao", anexo:"IV", fatorR:false,
+    revenue:18000, fixed:2500, varPct:48, das:80.90, proLabore:3500, folha:2400,
+    desc:"Empreitada por obra: material e diária de ajudante comem quase metade do contrato. Quem erra o orçamento da obra, paga para trabalhar.",
+    varHint:"Material de construção da obra, diária de ajudantes e serventes, aluguel de equipamento por obra e descarte de entulho.",
+    fixedBreakdown:[["Transporte / veículo",700],["Ferramentas e manutenção",600],["Seguro e outros",800],["Escritório e celular",400]],
+    tip:"Separe no orçamento o que é material (variável) do que é sua mão de obra. Se o cliente compra o material, seu custo variável cai muito — ajuste o controle acima." },
+  { id:"documentos", name:"Preparação de documentos e apoio administrativo", short:"Apoio administrativo", mei:"439.536 MEI ativos", type:"servico", anexo:"III", fatorR:true,
+    revenue:7500, fixed:1400, varPct:12, das:80.90, proLabore:2800, folha:0,
+    desc:"Serviço administrativo para empresas: digitação, organização, atendimento e rotinas de escritório, quase sempre remoto ou em sala pequena. Atividade sujeita ao Fator R no Simples.",
+    varHint:"Impressão e papel por demanda, software por cliente, deslocamento para coletas e assinaturas.",
+    fixedBreakdown:[["Sala / home office (rateio)",700],["Internet e sistemas",250],["Energia",150],["Outros (contador, taxas)",300]],
+    tip:"Custo variável baixo significa margem alta por contrato — o gargalo aqui é tempo, não dinheiro. E o Fator R decide seu anexo: folha (com pró-labore) de 28% ou mais da receita mantém você no Anexo III." },
+  { id:"mercado", name:"Minimercado / mercearia", short:"Mercado", mei:"Varejo de alimentos", type:"comercio", anexo:"I", fatorR:false,
+    revenue:45000, fixed:9800, varPct:68, das:76.90, proLabore:3000, folha:3600,
+    desc:"Varejo de alimentos: giro alto e margem fina. O lucro nasce do controle de perdas, da negociação com fornecedor e do mix de produtos.",
+    varHint:"Custo das mercadorias vendidas (compras para reposição), perdas e quebras, embalagem e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do ponto",3500],["Energia (refrigeração)",1500],["Marketing e ofertas",600],["Sistema, balanças e outros",700],["Outros (contador, taxas)",0]],
+    tip:"A folha da equipe entra no campo de folha de pagamento. Em mercado, 1 ponto percentual de perda a menos no custo variável vale mais que muito aumento de venda." },
+  { id:"restaurante", name:"Restaurante / lanchonete", short:"Restaurante", mei:"Alimentação fora do lar", type:"comercio", anexo:"I", fatorR:false,
+    revenue:38000, fixed:10500, varPct:38, das:76.90, proLabore:3200, folha:5200,
+    desc:"Venda por prato e por mesa: o custo do alimento (CMV) e a equipe decidem a margem. Delivery ajuda no giro, mas a taxa do aplicativo morde o variável.",
+    varHint:"Ingredientes e bebidas (CMV), embalagem de delivery, taxa de aplicativos e de cartão, gás por produção.",
+    fixedBreakdown:[["Aluguel do ponto",3800],["Energia e água",900],["Marketing",700],["Sistema e outros",600],["Outros (contador, taxas)",0]],
+    tip:"A folha de cozinha e salão entra no campo de folha de pagamento. Ficha técnica por prato é o que separa restaurante que lucra de restaurante que só movimenta." },
+  { id:"oficina", name:"Oficina mecânica e loja de motos", short:"Oficina de motos", mei:"Peças + serviços", type:"servico", anexo:"III", fatorR:false,
+    revenue:28000, fixed:7200, varPct:42, das:81.90, proLabore:3500, folha:4500,
+    desc:"Peças + mão de obra: a venda de peça gira o caixa e o serviço ancora a margem. Controle de estoque e OS bem precificada fazem a diferença.",
+    varHint:"Peças e insumos aplicados nas ordens de serviço, comissão de mecânicos por OS, taxa de cartão e frete de peças.",
+    fixedBreakdown:[["Aluguel do galpão / loja",3200],["Energia e água",700],["Ferramentas e manutenção",800],["Sistema de OS e outros",500],["Outros (contador, taxas)",0]],
+    tip:"A folha dos mecânicos fixos entra no campo de folha de pagamento. Separe na OS o que é peça (variável) do que é serviço: misturar os dois esconde onde o lucro realmente nasce." },
+  { id:"cosmeticos", name:"Loja de cosméticos e perfumaria", short:"Cosméticos / perfumaria", mei:"Comércio · beleza", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:15000, fixed:4200, varPct:48, das:76.90, proLabore:2500, folha:1200,
+    desc:"Varejo de beleza: perfumes, maquiagem e cuidados pessoais. Margem boa por produto, mas o estoque parado em prateleira bonita custa caro.",
+    varHint:"Custo da mercadoria vendida (compra dos produtos), embalagem, frete e taxa de cartão / marketplace.",
+    fixedBreakdown:[["Aluguel da loja",2200],["Energia e água",350],["Marketing e redes sociais",600],["Sistema e outros",250],["Outros (contador, taxas)",800]],
+    tip:"Cosmético tem validade: produto vencendo na prateleira é custo variável escondido. Controle o giro por linha, não só o total da loja." },
+  { id:"farmacia", name:"Farmácia e drogaria", short:"Farmácia", mei:"Comércio · saúde", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:55000, fixed:9500, varPct:62, das:76.90, proLabore:3500, folha:6000,
+    desc:"Varejo de medicamentos e conveniência: giro alto, margem regulada nos remédios e complemento de margem na perfumaria e nos genéricos.",
+    varHint:"Custo das mercadorias vendidas (medicamentos e perfumaria), perdas por validade, embalagem e taxa de cartão / convênios.",
+    fixedBreakdown:[["Aluguel do ponto",4500],["Energia e refrigeração",1300],["Sistema, PBM e licenças",1200],["Marketing",800],["Outros (contador, taxas)",1700]],
+    tip:"A folha de balconistas e farmacêutico entra no campo de folha de pagamento. Medicamento com preço tabelado não dá margem — ela nasce no mix de perfumaria e genéricos." },
+  { id:"material", name:"Material de construção", short:"Material de construção", mei:"Comércio · obra", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:48000, fixed:9800, varPct:58, das:76.90, proLabore:3500, folha:4200,
+    desc:"Varejo pesado: cimento, areia, hidráulica e acabamento. Vende no crediário da obra e entrega no canteiro — frete e inadimplência decidem a margem.",
+    varHint:"Custo das mercadorias vendidas, combustível das entregas por venda, perdas e quebras de material, taxa de cartão e crediário.",
+    fixedBreakdown:[["Aluguel do galpão / loja",3800],["Veículo e entregas (base)",1800],["Energia e água",700],["Marketing",500],["Sistema e outros",500],["Outros (contador, taxas)",2500]],
+    tip:"A folha da equipe entra no campo de folha de pagamento. Venda a prazo para obra sem análise vira prejuízo disfarçado de faturamento — precifique o prazo." },
+  { id:"papelaria", name:"Papelaria e livraria", short:"Papelaria / livraria", mei:"Comércio · sazonal", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:12000, fixed:3600, varPct:50, das:76.90, proLabore:2200, folha:900,
+    desc:"Varejo sazonal: o ano se ganha na volta às aulas e se administra no resto. Serviços de cópia e impressão ajudam a margem fora de época.",
+    varHint:"Custo das mercadorias vendidas (papelaria, livros, material escolar), insumos de cópia e impressão, embalagem e taxa de cartão.",
+    fixedBreakdown:[["Aluguel da loja",2000],["Energia e água",300],["Marketing",300],["Sistema e outros",200],["Outros (contador, taxas)",800]],
+    tip:"Janeiro paga o ano: negocie o estoque escolar com antecedência e use cópias, encadernação e impressão para segurar o caixa nos meses fracos." },
+  { id:"eletronicos", name:"Loja de eletrônicos e assistência de celular", short:"Eletrônicos / celular", mei:"Comércio + assistência", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:20000, fixed:4800, varPct:45, das:76.90, proLabore:2800, folha:1500,
+    desc:"Venda de aparelhos e acessórios com bancada de assistência: o acessório e o reparo têm margem bem maior que o aparelho novo.",
+    varHint:"Custo das mercadorias e peças de reparo (telas, baterias), acessórios vendidos, frete e taxa de cartão / parcelamento.",
+    fixedBreakdown:[["Aluguel da loja",2400],["Energia e água",400],["Marketing",700],["Ferramentas e bancada",400],["Sistema e outros",300],["Outros (contador, taxas)",600]],
+    tip:"Aparelho novo atrai cliente, mas quem paga a conta é acessório e assistência. Se o seu mix for só aparelho, suba o custo variável e veja a margem real." },
+  { id:"ecommerce", name:"E-commerce e venda online", short:"E-commerce / online", mei:"Comércio · digital", cat:"comercio", type:"comercio", anexo:"I", fatorR:false,
+    revenue:25000, fixed:3900, varPct:46, das:76.90, proLabore:3000, folha:1200,
+    desc:"Loja virtual própria ou em marketplace: sem aluguel de ponto, mas com taxa de plataforma, frete e anúncio comendo a margem de cada pedido.",
+    varHint:"Custo das mercadorias vendidas, taxa de marketplace / gateway, frete e postagem por pedido, embalagem e anúncios por venda.",
+    fixedBreakdown:[["Plataforma, domínio e sistemas",600],["Ferramentas e anúncios fixos",900],["Espaço de estoque e expedição",1500],["Internet e outros",400],["Outros (contador, taxas)",500]],
+    tip:"Anúncio pago por clique é custo variável disfarçado: se ele cresce junto com a venda, tire ele do fixo e jogue no percentual variável." },
+  { id:"padaria", name:"Padaria e confeitaria", short:"Padaria / confeitaria", mei:"Alimentação · produção própria", cat:"alimentacao", type:"comercio", anexo:"I", fatorR:false,
+    revenue:42000, fixed:8800, varPct:40, das:76.90, proLabore:3200, folha:6500,
+    desc:"Produção própria diária: pão, bolo e café da manhã. A margem mora no produto feito na casa — e morre no desperdício do fim do dia.",
+    varHint:"Insumos de produção (farinha, fermento, recheios), produtos de revenda, embalagem, gás por fornada e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do ponto",3200],["Energia e água",1300],["Gás (base)",700],["Manutenção de fornos e máquinas",600],["Marketing",300],["Sistema e outros",400],["Outros (contador, taxas)",2300]],
+    tip:"A folha de padeiros e atendentes entra no campo de folha de pagamento. Produzir 10% a menos no fim do dia costuma valer mais que vender 10% a mais." },
+  { id:"lanchonete", name:"Lanchonete", short:"Lanchonete", mei:"Alimentação · balcão e delivery", cat:"alimentacao", type:"comercio", anexo:"I", fatorR:false,
+    revenue:26000, fixed:7600, varPct:38, das:76.90, proLabore:2800, folha:3800,
+    desc:"Lanche rápido no balcão e no delivery: giro por ticket médio baixo, margem decidida pela ficha técnica e pela taxa dos aplicativos.",
+    varHint:"Ingredientes (CMV), bebidas de revenda, embalagem de delivery, taxa de aplicativos e de cartão, gás por produção.",
+    fixedBreakdown:[["Aluguel do ponto",3000],["Energia e água",800],["Gás (base)",500],["Marketing",500],["Sistema e outros",400],["Outros (contador, taxas)",2400]],
+    tip:"A folha da equipe entra no campo de folha de pagamento. Preço de delivery não pode ser o preço do balcão: a taxa do app sai do seu variável." },
+  { id:"marmitas", name:"Marmitas e alimentos preparados", short:"Marmitas / alimentos preparados", mei:"Alimentação · encomenda", cat:"alimentacao", type:"comercio", anexo:"I", fatorR:false,
+    revenue:14000, fixed:3200, varPct:42, das:76.90, proLabore:2500, folha:800,
+    desc:"Comida pronta para consumo em casa ou na empresa: produção sob encomenda ou rota fixa, desperdício baixo quando a demanda é previsível.",
+    varHint:"Ingredientes por marmita, embalagem descartável, gás por produção, combustível das entregas por rota e taxa de cartão / Pix por venda.",
+    fixedBreakdown:[["Aluguel da cozinha / ponto",1500],["Energia, água e gás (base)",600],["Marketing e divulgação",400],["Sistema e outros",200],["Outros (contador, taxas)",500]],
+    tip:"Contrato fixo com empresa (marmita de funcionário) estabiliza a produção e derruba o desperdício — o variável cai e a margem aparece." },
+  { id:"acougue", name:"Açougue e hortifruti", short:"Açougue / hortifruti", mei:"Alimentação · perecíveis", cat:"alimentacao", type:"comercio", anexo:"I", fatorR:false,
+    revenue:40000, fixed:9200, varPct:60, das:76.90, proLabore:3200, folha:4200,
+    desc:"Perecível de giro diário: carne, frutas e verduras. A margem se perde na câmara fria e na banca — perda e quebra são o custo invisível.",
+    varHint:"Custo das mercadorias vendidas (carnes, frutas e verduras), perdas e quebras de perecíveis, embalagem e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do ponto",3200],["Energia (câmaras frias)",1800],["Manutenção de equipamentos",600],["Marketing",400],["Sistema e outros",500],["Outros (contador, taxas)",2700]],
+    tip:"A folha de açougueiros e repositores entra no campo de folha de pagamento. Em perecível, comprar melhor e perder menos vale mais que vender mais." },
+  { id:"bar", name:"Bar e distribuidora de bebidas", short:"Bar / distribuidora de bebidas", mei:"Alimentação · bebidas", cat:"alimentacao", type:"comercio", anexo:"I", fatorR:false,
+    revenue:30000, fixed:7400, varPct:48, das:76.90, proLabore:3000, folha:2600,
+    desc:"Bebida gelada com giro rápido: a margem está no mix (destilado e porção rendem mais que a cerveja de volume) e no controle do estoque.",
+    varHint:"Custo das bebidas e porções vendidas, gelo e insumos, perdas e quebras, embalagem de delivery e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do ponto",2800],["Energia (freezers e geladeiras)",1100],["Marketing e eventos",600],["Sistema e outros",400],["Outros (contador, taxas)",2500]],
+    tip:"A folha da equipe entra no campo de folha de pagamento. Bebida tem parte do imposto já recolhida na indústria (substituição tributária) — na prática, confira com o contador se sua carga efetiva é menor." },
+  { id:"petshop", name:"Pet shop, banho e tosa", short:"Pet shop / banho e tosa", mei:"Serviços · pets", cat:"servico", type:"servico", anexo:"III", fatorR:false,
+    revenue:18000, fixed:5600, varPct:32, das:81.90, proLabore:2800, folha:2400,
+    desc:"Produto (ração e acessório) + serviço (banho, tosa e táxi dog): a ração gira o caixa e o serviço recorrente segura a margem e o cliente.",
+    varHint:"Custo das mercadorias vendidas (ração e acessórios), produtos de banho e tosa por atendimento, combustível do táxi dog e taxa de cartão.",
+    fixedBreakdown:[["Aluguel da loja",2600],["Energia e água",700],["Produtos de uso fixo e limpeza",500],["Marketing",500],["Sistema e outros",300],["Outros (contador, taxas)",1000]],
+    tip:"A folha de banhistas e tosadores entra no campo de folha de pagamento. Plano mensal de banho é receita previsível: ele achata a sazonalidade do pet shop." },
+  { id:"academia", name:"Academia e personal trainer", short:"Academia / personal", mei:"Serviços · mensalidade", cat:"servico", type:"servico", anexo:"III", fatorR:true,
+    revenue:16000, fixed:6800, varPct:10, das:80.90, proLabore:3000, folha:2500,
+    desc:"Receita de mensalidade recorrente: custo variável quase zero, custo fixo alto. O lucro depende de ocupar horário sem lotar a estrutura. Atividade sujeita ao Fator R no Simples.",
+    varHint:"Taxa de cartão / recorrência, produtos vendidos (suplemento, lanche), material de aula e reposição por aluno.",
+    fixedBreakdown:[["Aluguel do espaço",3500],["Energia e água",900],["Manutenção de aparelhos",700],["Sistema de gestão e app",300],["Marketing",600],["Outros (contador, taxas)",800]],
+    tip:"Personal sem espaço próprio tem custo fixo muito menor — zere o aluguel e veja a diferença. E olhe o Fator R: folha (com pró-labore) de 28% ou mais mantém o Anexo III." },
+  { id:"eletricista", name:"Eletricista, encanador e serviços gerais", short:"Eletricista / encanador", mei:"Serviços · manutenção", cat:"servico", type:"servico", anexo:"III", fatorR:false,
+    revenue:11000, fixed:2100, varPct:25, das:80.90, proLabore:3000, folha:0,
+    desc:"Serviço técnico por chamado: elétrica, hidráulica e reparos. Sem loja e sem estoque grande — o custo é deslocamento, material por serviço e o seu tempo.",
+    varHint:"Material aplicado por serviço (fios, tubos, peças), combustível por chamado, ajudante por diária e descarte de entulho.",
+    fixedBreakdown:[["Transporte / combustível base",800],["Ferramentas e manutenção",400],["Celular e internet",200],["Outros (contador, taxas)",700]],
+    tip:"Cobrar visita e orçamento separado do serviço evita trabalhar de graça em chamado que não fecha. Se o cliente compra o material, seu variável cai — ajuste acima." },
+  { id:"lavajato", name:"Lava jato e estética automotiva", short:"Lava jato", mei:"Serviços · veículos", cat:"servico", type:"servico", anexo:"III", fatorR:false,
+    revenue:13000, fixed:4300, varPct:18, das:80.90, proLabore:2600, folha:1800,
+    desc:"Lavagem e estética por veículo: margem boa por serviço, gargalo em água, energia e no fim de semana, quando a demanda concentra.",
+    varHint:"Produtos por lavagem (shampoo, cera, pretinho), água e energia por veículo, comissão por carro e taxa de cartão.",
+    fixedBreakdown:[["Aluguel do espaço",2200],["Água e energia (base)",900],["Produtos de uso fixo",400],["Manutenção de equipamentos",300],["Outros (contador, taxas)",500]],
+    tip:"A folha dos lavadores entra no campo de folha de pagamento. Plano mensal para frotas e condomínios preenche os dias fracos da semana." },
+  { id:"informatica", name:"Manutenção de computadores e informática", short:"Manutenção de computadores", mei:"Serviços · suporte técnico", cat:"servico", type:"servico", anexo:"III", fatorR:true,
+    revenue:12000, fixed:2400, varPct:20, das:80.90, proLabore:3000, folha:1000,
+    desc:"Formatação, reparo, redes e suporte para empresas: pouco custo fixo, receita por chamado ou contrato mensal de suporte. Atividade sujeita ao Fator R no Simples.",
+    varHint:"Peças e componentes aplicados por serviço, licenças por cliente, deslocamento por chamado e taxa de cartão.",
+    fixedBreakdown:[["Sala / home office (rateio)",900],["Internet e sistemas",500],["Ferramentas e bancada",300],["Transporte (base)",300],["Outros (contador, taxas)",400]],
+    tip:"Contrato mensal de suporte transforma chamado imprevisível em receita recorrente. No Fator R, folha (com pró-labore) de 28% ou mais mantém você no Anexo III." },
+  { id:"costureira", name:"Costureira e alfaiataria", short:"Costureira / alfaiataria", mei:"Serviços · confecção e ajuste", cat:"servico", type:"servico", anexo:"III", fatorR:false,
+    revenue:7000, fixed:1500, varPct:20, das:80.90, proLabore:2200, folha:0,
+    desc:"Ajustes, consertos e peças sob medida: margem alta por peça, gargalo no tempo de máquina e na fila de encomendas.",
+    varHint:"Tecidos, aviamentos e linhas por peça, material de acabamento e embalagem de entrega.",
+    fixedBreakdown:[["Aluguel do ateliê / sala",800],["Energia",200],["Manutenção das máquinas",150],["Outros (contador, taxas)",350]],
+    tip:"Quem trabalha em casa pode zerar o aluguel. Preço por tipo de ajuste (barra, zíper, sob medida) evita cobrar o mesmo por trabalhos bem diferentes." },
+  { id:"carga", name:"Transporte de carga e carreto", short:"Transporte de carga / carreto", mei:"Transporte · frete", cat:"transporte", type:"servico", anexo:"III", fatorR:false,
+    revenue:16000, fixed:5200, varPct:32, das:80.90, proLabore:3500, folha:0,
+    desc:"Frete por viagem ou contrato: o caminhão é o negócio. Combustível, pedágio e manutenção comem o frete — quem não precifica por km, paga para rodar.",
+    varHint:"Combustível por viagem, pedágios, ajudante de carga por frete, manutenção por km rodado e alimentação em rota.",
+    fixedBreakdown:[["Parcela / seguro do veículo",2500],["Manutenção programada",1200],["Rastreamento, celular e sistema",300],["Outros (contador, taxas)",1200]],
+    tip:"Preço por km rodado (ida e volta) é a regra do frete: viagem de retorno vazia tem que estar paga na ida. Frete municipal é ISS; intermunicipal muda o imposto — valide com o contador." },
+  { id:"motoboy", name:"Entrega rápida e motoboy", short:"Entrega rápida / motoboy", mei:"Transporte · entregas", cat:"transporte", type:"servico", anexo:"III", fatorR:false,
+    revenue:6500, fixed:1100, varPct:22, das:80.90, proLabore:2500, folha:0,
+    desc:"Entrega por corrida para lojas, farmácias e aplicativos: renda por entrega, custo concentrado em combustível e manutenção da moto.",
+    varHint:"Combustível por corrida, manutenção por km rodado (pneu, relação, óleo), taxa de aplicativo por entrega.",
+    fixedBreakdown:[["Manutenção programada da moto",500],["Seguro",250],["Celular e internet",150],["Outros (contador, taxas)",200]],
+    tip:"Troca de óleo e pneu não são imprevisto: são custo certo por km. Guarde um valor por corrida para a manutenção pesada, senão ela vira dívida." },
+  { id:"motoristaapp", name:"Motorista de aplicativo", short:"Motorista de aplicativo", mei:"Transporte · aplicativo", cat:"transporte", type:"servico", anexo:"III", fatorR:false,
+    revenue:9000, fixed:2900, varPct:28, das:80.90, proLabore:3000, folha:0,
+    desc:"Corrida por aplicativo: o faturamento é o valor bruto das corridas. Combustível, manutenção e a depreciação do carro separam quem lucra de quem só gira.",
+    varHint:"Combustível por km rodado, taxa do aplicativo já descontada na corrida, manutenção por km (pneus, freios, óleo) e lavagem.",
+    fixedBreakdown:[["Parcela / financiamento do carro",1800],["Seguro",500],["Manutenção programada",400],["Celular e outros",200]],
+    tip:"Use como faturamento o bruto das corridas, antes da taxa do app — ela entra no custo variável. Carro próprio quitado? Zere a parcela e veja seu lucro real." },
+  { id:"outro", name:"Outro negócio / personalizado", short:"Outro / personalizado", mei:"Você define os números", type:"servico", anexo:"III", fatorR:true,
+    revenue:10000, fixed:3000, varPct:30, das:80.90, proLabore:2500, folha:0,
+    desc:"Nicho livre: escolha o tipo de atividade ao lado e ajuste faturamento, custos, pró-labore e folha ao seu negócio real.",
+    varHint:"Tudo que cresce junto com a venda: mercadoria, insumos, comissões, fretes e taxas por venda.",
+    fixedBreakdown:[["Aluguel / estrutura",1200],["Contas e sistemas",500],["Outros custos fixos",1300]],
+    tip:"Comece pelos seus extratos reais dos últimos 3 meses: média de faturamento, soma dos fixos e variável como % das vendas. Estimativa com número real vale mais que preset bonito." }
+];
+
+var ICONS = {
+  beleza:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8 20 19M8.2 16.2 20 5"/></svg>',
+  vestuario:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 7l2 4 2-1v10h10V10l2 1 2-4-6-3a3 3 0 0 1-6 0Z"/></svg>',
+  promocao:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5M17 8a4 4 0 0 1 0 8"/></svg>',
+  obras:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="8" height="4"/><rect x="13" y="5" width="8" height="4"/><rect x="8" y="11" width="8" height="4"/><rect x="3" y="17" width="8" height="4"/><rect x="13" y="17" width="8" height="4"/></svg>',
+  documentos:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6V2Z"/><path d="M14 2v6h6M9 13h7M9 17h7"/></svg>',
+  mercado:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h2l2.5 11h10L20 8H6"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>',
+  restaurante:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 3v7a2 2 0 0 0 2 2v9M6 3v5M10 3v5a2 2 0 0 1-2 2M18 3c-1.7 1-2.5 3-2.5 5.5 0 2 .8 3.5 2.5 3.5v9"/></svg>',
+  oficina:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 1 5.6-3.8l-2.7 2.7 1.4 2.8 3-1A4 4 0 0 1 18 13L8.6 22.4a2 2 0 0 1-2.8 0l-2.4-2.4a2 2 0 0 1 0-2.8L12.8 7.8" transform="scale(0.92) translate(1,0)"/></svg>',
+  cosmeticos:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10 3h4v3h-4zM9 6h6l1 15H8L9 6Z"/><path d="M9.5 12h5"/></svg>',
+  farmacia:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
+  material:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m13 4 7 7-3 3-7-7z"/><path d="M10 7 4 13l3 3 6-6M4 16l-1.5 4.5L7 19"/></svg>',
+  papelaria:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3Z"/></svg>',
+  eletronicos:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>',
+  ecommerce:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4M6 8l1.2 4h6.3l1-3H7"/></svg>',
+  padaria:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10a8 6.5 0 0 1 16 0c0 2-1 3-2 3H6c-1 0-2-1-2-3Z"/><path d="M4 13v2a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-2M8.5 8.5l1.5 2M12.5 8l1.5 2M16 8.5l1.5 2"/></svg>',
+  lanchonete:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9a8 5 0 0 1 16 0H4Z"/><path d="M3 13c2 1.5 4-1 6 .5s4-1 6 .5 4-1 6-.5M4 17h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3Z"/></svg>',
+  marmitas:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13h18a9 5 0 0 1-18 0Z"/><path d="M2 13h20M12 8a2 2 0 0 1 2 2H10a2 2 0 0 1 2-2ZM8 4c0 1 1 1 1 2M13 4c0 1 1 1 1 2"/></svg>',
+  acougue:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21c-5 0-8-3.5-8-8 0-3 2-5 4-5 1.5 0 2.5.7 4 .7s2.5-.7 4-.7c2 0 4 2 4 5 0 4.5-3 8-8 8Z"/><path d="M12 8.5c0-2 1-4 3-4.5.3 2-1 4-3 4.5Z"/></svg>',
+  bar:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16M5 11h11"/></svg>',
+  petshop:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="6" cy="9" r="1.8"/><circle cx="10" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="9" r="1.8"/><path d="M12 11c3 0 5.5 2.6 5.5 5 0 1.8-1.3 3-3 3-1 0-1.6-.5-2.5-.5s-1.5.5-2.5.5c-1.7 0-3-1.2-3-3 0-2.4 2.5-5 5.5-5Z"/></svg>',
+  academia:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 8v8M17 8v8M3.5 10v4M20.5 10v4M7 12h10"/></svg>',
+  eletricista:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>',
+  lavajato:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3s6 6.3 6 10.5A6 6 0 0 1 6 13.5C6 9.3 12 3 12 3Z"/><circle cx="18.5" cy="5" r="1.3"/><circle cx="5.5" cy="5.5" r="1"/></svg>',
+  informatica:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M9.5 12.5 7 10l2.5-2.5M14 8l2.5 2.5L14 13"/></svg>',
+  costureira:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="9.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="9.5" cy="14.5" r=".6" fill="currentColor"/><circle cx="14.5" cy="14.5" r=".6" fill="currentColor"/></svg>',
+  carga:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6.5" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+  motoboy:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h11v11H9zM9 9h11M14.5 4v5"/><path d="M2 8h4M1 12h5M2 16h4"/></svg>',
+  motoristaapp:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 15l1.7-5.5A2 2 0 0 1 7.6 8h8.8a2 2 0 0 1 1.9 1.5L20 15v4h-2.5M4 15v4h2.5M4 15h16"/><circle cx="8" cy="19" r="1.7"/><circle cx="16" cy="19" r="1.7"/></svg>',
+  outro:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+var SIMPLES = {
+  "I":  [[180000,.04,0],[360000,.073,5940],[720000,.095,13860],[1800000,.107,22500],[3600000,.143,87300],[4800000,.19,378000]],
+  "III":[[180000,.06,0],[360000,.112,9360],[720000,.135,17640],[1800000,.16,35640],[3600000,.21,125640],[4800000,.33,648000]],
+  "IV": [[180000,.045,0],[360000,.09,8100],[720000,.102,12420],[1800000,.14,39780],[3600000,.22,183780],[4800000,.33,828000]],
+  "V":  [[180000,.155,0],[360000,.18,4500],[720000,.195,9900],[1800000,.205,17100],[3600000,.23,62100],[4800000,.305,540000]]
+};
+var PRESUMIDO_PARTS = {
+  comercio:[["PIS/COFINS cumulativo",.0365],["IRPJ — base presumida de 8% × 15%",.012],["CSLL — base presumida de 12% × 9%",.0108]],
+  servico:[["PIS/COFINS cumulativo",.0365],["IRPJ — base presumida de 32% × 15%",.048],["CSLL — base presumida de 32% × 9%",.0288],["ISS médio (município)",.03]],
+  construcao:[["PIS/COFINS cumulativo",.0365],["IRPJ — base presumida de 8% × 15%",.012],["CSLL — base presumida de 12% × 9%",.0108],["ISS médio (município)",.03]]
+};
+var REGULAR_SPLIT = {
+  comercio:[["PIS/COFINS após créditos (estim.)",.045],["ICMS efetivo após créditos (estim.)",.065]],
+  servico:[["PIS/COFINS após créditos (estim.)",.06],["ISS efetivo (estim.)",.045]],
+  construcao:[["PIS/COFINS após créditos (estim.)",.04],["ISS efetivo (estim.)",.04]]
+};
+var REGIMES = [
+  {id:"mei", name:"MEI", hint:"DAS fixo mensal. Só vale até R$ 81 mil/ano."},
+  {id:"simples", name:"Simples Nacional", hint:"Guia única por faixa de faturamento (anexo do nicho)."},
+  {id:"presumido", name:"Lucro Presumido", hint:"Imposto sobre % presumido do faturamento."},
+  {id:"regular", name:"Regime Regular", hint:"PIS/COFINS, ICMS/ISS e IRPJ/CSLL sobre o lucro."}
+];
+var MEI_LIMIT = 81000, CBS_IBS_FULL = 0.265;
+
+var state = { niche: NICHES[0], regime:"simples", varMode:"pct", dirty:false, pendingNiche:null, reformaView:"today", outroType:"servico", nicheSearch:"", nicheOpen:false, lastScore:null, lastGrade:"" };
+var els = {};
+["nichePicker","nicheToggle","nichePanel","nicheList","nicheSelIcon","nicheSelName","nicheSelMeta","nicheSearch","nicheCount","revenue","revenueRange","fixed","varPct","varPctLabel","varValue","varHint","varBrl","varBrlEquiv","varPctWrap","varBrlWrap","varModePct","varModeBrl","proLabore","folha","fatorBox","regimes","regimeHint","growth","growthLabel","presetBox","formSub","resultSub","kProfit","kProfitD","kTax","kTaxD","kMargin","kMarginD","kCosts","kCostsD","verdict","beFill","beMarker","beNow","beNeed","beHint","compareBody","projBody","projSub","chart","meiAlert","lossAlert","toast","toast2","taxDecomp","scoreArc","scoreVal","scoreGrade","scoreHeadline","diagList","planSteps","wiPrice","wiPriceLabel","wiFixed","wiFixedLabel","wiVar","wiVarLabel","wiHire","wiNow","wiNew","wiDiff","wiNote","timeline","rfTax","rfTaxD","rfTaxK","rfProfit","rfProfitD","rfProfitK","rfToday","rf2033","outroBox","outroType","restoreCode"].forEach(function(id){ els[id]=document.getElementById(id); });
+
+function fmt(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}); }
+function fmt2(v){ return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pct(v){ return (v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%"; }
+function r2(v){ return Math.round(v*100)/100; }
+function num(id){ var v=parseFloat(els[id].value); return isNaN(v)?0:v; }
+
+/* ---------- animated numbers (count-up) ---------- */
+var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+var animVals = {};
+function animateNum(el, to, format){
+  if(!el) return;
+  var key = el.id || "";
+  var cur = animVals[key];
+  if(cur && cur.raf) cancelAnimationFrame(cur.raf);
+  var from = cur ? cur.val : 0;
+  if(reduceMotion || from===to){ animVals[key]={val:to,raf:0}; el.textContent=format(to); return; }
+  var st = animVals[key]={val:from,raf:0};
+  var startTs = null, dur = 380;
+  function frame(ts){
+    if(startTs===null) startTs=ts;
+    var p = Math.min(1,(ts-startTs)/dur), e = 1-Math.pow(1-p,3);
+    st.val = from+(to-from)*e;
+    el.textContent = format(st.val);
+    if(p<1){ st.raf=requestAnimationFrame(frame); } else { st.val=to; el.textContent=format(to); }
+  }
+  st.raf = requestAnimationFrame(frame);
+}
+function fmtInt(v){ return Math.round(v).toLocaleString("pt-BR"); }
+var lastProfitSign = null;
+
+function nicheType(){ return state.niche.id==="outro" ? state.outroType : state.niche.type; }
+function folhaTotal(){ return num("folha") + num("proLabore"); }
+function fatorR(revenue){ return revenue>0 ? folhaTotal()/revenue : 0; }
+function anexoUsado(revenue){
+  var n = state.niche;
+  if(n.fatorR && nicheType()==="servico") return fatorR(revenue) >= 0.28 ? "III" : "V";
+  if(n.id==="outro"){ var t=nicheType(); return t==="comercio"?"I":(t==="construcao"?"IV":"III"); }
+  return n.anexo;
+}
+function meiEligible(revenue){ return revenue*12 <= MEI_LIMIT; }
+
+function taxDetail(regime, revenue, fixed, varCost, proLabore){
+  var n = state.niche, type = nicheType();
+  if(revenue<=0) return { total:0, parts:[], note:"Sem faturamento, sem imposto estimado." };
+  if(regime==="mei"){
+    var inss = 75.90, trib = n.das - 75.90;
+    var label = type==="comercio" ? "ICMS" : (n.id==="oficina" ? "ICMS + ISS" : "ISS");
+    return { total:n.das, parts:[["INSS (5% do salário mínimo)",inss],[label+" fixo",Math.max(0,trib)]], note:"DAS fixo: não muda com o faturamento, mas só vale até "+fmt(MEI_LIMIT)+" por ano." };
+  }
+  if(regime==="simples"){
+    var anexo = anexoUsado(revenue), annual = revenue*12, table = SIMPLES[anexo], row = table[table.length-1];
+    for(var i=0;i<table.length;i++){ if(annual<=table[i][0]){ row=table[i]; break; } }
+    var rate = Math.max(0,(annual*row[1]-row[2])/annual);
+    var note = "Anexo "+anexo+", alíquota nominal de "+pct(row[1])+" com parcela a deduzir de "+fmt(row[2])+"/ano sobre receita de 12 meses de "+fmt(annual)+".";
+    if(n.fatorR && type==="servico") note += " Fator R de "+pct(fatorR(revenue))+" (folha ÷ receita) definiu o anexo: "+(fatorR(revenue)>=0.28?"≥ 28% → Anexo III.":"< 28% → Anexo V.");
+    return { total: revenue*rate, parts:[["DAS — guia única do Simples (Anexo "+anexo+")", revenue*rate]], note:note };
+  }
+  if(regime==="presumido"){
+    var parts = PRESUMIDO_PARTS[type].map(function(p){ return [p[0]+" — "+pct(p[1]), revenue*p[1]]; });
+    var tot = parts.reduce(function(s,p){ return s+p[1]; },0);
+    return { total:tot, parts:parts, note:"Alíquotas efetivas sobre o faturamento. Não inclui adicional de IRPJ (10% sobre a base que passar de R$ 20 mil/mês) nem ICMS de mercadorias, quando houver." };
+  }
+  var split = REGULAR_SPLIT[type];
+  var baseParts = split.map(function(p){ return [p[0]+" — "+pct(p[1]), revenue*p[1]]; });
+  var base = baseParts.reduce(function(s,p){ return s+p[1]; },0);
+  var profitBefore = revenue - fixed - varCost - proLabore - base;
+  var irpjCsll = profitBefore>0 ? profitBefore*0.34 : 0;
+  if(irpjCsll>0) baseParts.push(["IRPJ + CSLL — 34% sobre o lucro de "+fmt(profitBefore), irpjCsll]);
+  return { total: base+irpjCsll, parts: baseParts, note:"PIS/COFINS e ICMS/ISS já consideram créditos médios estimados. Sem lucro antes do IRPJ/CSLL, essa parcela zera." };
+}
+
+function varCostFor(revenue){
+  if(state.varMode==="brl"){ var base = num("varBrl"); var rev0 = num("revenue"); return rev0>0 ? base*(revenue/rev0) : base; }
+  return revenue * (num("varPct")/100);
+}
+function calc(regime, revenue, opts){
+  opts = opts || {};
+  var fixed = opts.fixed!==undefined ? opts.fixed : num("fixed");
+  var proLabore = opts.proLabore!==undefined ? opts.proLabore : num("proLabore");
+  var varCost = opts.varCost!==undefined ? opts.varCost : varCostFor(revenue);
+  var tax = taxDetail(regime, revenue, fixed, varCost, proLabore).total;
+  var profit = revenue - fixed - varCost - proLabore - tax;
+  return { fixed:fixed, proLabore:proLabore, varCost:varCost, varPct: revenue>0? varCost/revenue:0, tax:tax, taxRate: revenue>0? tax/revenue:0, profit:profit, margin: revenue>0? profit/revenue:0 };
+}
+function breakEven(revenue){
+  var fixed = num("fixed"), proLabore = num("proLabore");
+  if(state.regime==="mei"){ var vc = varCostFor(revenue), vp = revenue>0? vc/revenue:0, d = 1-vp; return d>0 ? (fixed+proLabore+state.niche.das)/d : Infinity; }
+  var r = calc(state.regime, revenue);
+  var denom;
+  if(state.regime==="regular"){
+    var baseRate = REGULAR_SPLIT[nicheType()].reduce(function(s,p){ return s+p[1]; },0);
+    denom = 1 - r.varPct - baseRate;
+    return denom>0 ? (fixed+proLabore)/denom : Infinity;
+  }
+  denom = 1 - r.varPct - r.taxRate;
+  return denom>0 ? (fixed+proLabore)/denom : Infinity;
+}
+
+/* ---------- niche / regime pickers ---------- */
+var CAT_LABELS = { comercio:"Comércio", alimentacao:"Alimentação", servico:"Serviços", transporte:"Transporte" };
+var NICHE_CAT = { beleza:"servico", vestuario:"comercio", promocao:"servico", obras:"servico", documentos:"servico", mercado:"comercio", restaurante:"alimentacao", oficina:"servico", outro:"servico" };
+function nicheCat(n){ return n.cat || NICHE_CAT[n.id] || "servico"; }
+function normTxt(s){ return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function nicheMatches(n, q){
+  if(!q) return true;
+  var groupExtra = (["beleza","vestuario","promocao","obras","documentos"].indexOf(n.id)>=0 ? " top 5 mais mei " : "") + (n.id==="outro" ? " personalizado outro negocio livre " : "");
+  var hay = normTxt(n.name+" "+n.short+" "+(CAT_LABELS[nicheCat(n)]||"")+" "+n.desc+" "+(n.mei||"")+groupExtra);
+  return q.split(/\s+/).every(function(w){ return hay.indexOf(w)>=0; });
+}
+var TOP5_IDS = ["beleza","vestuario","promocao","obras","documentos"];
+var NICHE_GROUPS = [
+  { id:"top5", label:"Top 5 · mais MEI no Brasil" },
+  { id:"comercio", label:"Comércio" },
+  { id:"alimentacao", label:"Alimentação" },
+  { id:"servico", label:"Serviços" },
+  { id:"transporte", label:"Transporte" }
+];
+function nicheGroup(n){ return TOP5_IDS.indexOf(n.id)>=0 ? "top5" : nicheCat(n); }
+function setNicheOpen(open){
+  state.nicheOpen = !!open;
+  if(els.nichePanel) els.nichePanel.classList.toggle("open", state.nicheOpen);
+  if(els.nicheToggle) els.nicheToggle.setAttribute("aria-expanded", state.nicheOpen ? "true" : "false");
+  if(state.nicheOpen && els.nicheSearch){ setTimeout(function(){ try{ els.nicheSearch.focus({preventScroll:true}); }catch(e){ els.nicheSearch.focus(); } }, 30); }
+}
+function pickNiche(id){
+  setNicheOpen(false);
+  if(id===state.niche.id) return;
+  if(state.dirty){ state.pendingNiche=id; openModal("nicheModal"); }
+  else selectNiche(id, true);
+}
+function renderNiches(){
+  /* selected button summary */
+  if(els.nicheSelIcon) els.nicheSelIcon.innerHTML = ICONS[state.niche.id] || "";
+  if(els.nicheSelName) els.nicheSelName.textContent = state.niche.short;
+  if(els.nicheSelMeta) els.nicheSelMeta.textContent = state.niche.name+" · "+state.niche.mei;
+  var q = normTxt((state.nicheSearch||"").trim());
+  var list = NICHES.filter(function(n){ return nicheMatches(n, q); });
+  if(els.nicheCount) els.nicheCount.textContent = q ? list.length+" de "+NICHES.length+" nichos" : NICHES.length+" nichos";
+  if(!els.nicheList) return;
+  if(!list.length){
+    els.nicheList.innerHTML = '<div class="niche-empty"><strong>Nenhum nicho encontrado para “'+(state.nicheSearch||"")+'”.</strong>Tente outra palavra — ou use o nicho “Outro / personalizado” e ajuste os números ao seu negócio.<br><button type="button" class="btn btn-primary" data-niche="outro">Usar Outro / personalizado</button></div>';
+  } else {
+    var html = "";
+    NICHE_GROUPS.forEach(function(g){
+      var items = list.filter(function(n){ return nicheGroup(n)===g.id; });
+      if(!items.length) return;
+      html += '<div class="niche-group-head"><span>'+g.label+'</span><span>'+items.length+(items.length===1?" nicho":" nichos")+'</span></div>';
+      html += items.map(function(n){
+        var active = n.id===state.niche.id;
+        return '<button type="button" role="option" aria-selected="'+active+'" class="niche-opt'+(active?" active":"")+'" data-niche="'+n.id+'">'
+          +'<span class="ic">'+ICONS[n.id]+'</span><span class="opt-main"><strong>'+n.short+'</strong><small>'+n.name+'</small></span><span class="mei">'+n.mei+'</span>'+(active?'<span class="check" aria-hidden="true">✓</span>':"")+'</button>';
+      }).join("");
+    });
+    els.nicheList.innerHTML = html;
+  }
+  Array.prototype.forEach.call(els.nicheList.querySelectorAll("button[data-niche]"), function(b){
+    b.addEventListener("click", function(){ pickNiche(b.getAttribute("data-niche")); });
+  });
+}
+if(els.nicheToggle) els.nicheToggle.addEventListener("click", function(e){ e.stopPropagation(); setNicheOpen(!state.nicheOpen); });
+if(els.nichePanel) els.nichePanel.addEventListener("click", function(e){ e.stopPropagation(); });
+document.addEventListener("click", function(e){ if(state.nicheOpen && els.nichePicker && !els.nichePicker.contains(e.target)) setNicheOpen(false); });
+document.addEventListener("keydown", function(e){ if(e.key==="Escape" && state.nicheOpen){ setNicheOpen(false); if(els.nicheToggle) els.nicheToggle.focus(); } });
+document.getElementById("nicheYes").addEventListener("click", function(){ var id=state.pendingNiche; state.pendingNiche=null; closeModal(document.getElementById("nicheModal")); if(id) selectNiche(id, true); });
+document.getElementById("nicheNo").addEventListener("click", function(){ state.pendingNiche=null; closeModal(document.getElementById("nicheModal")); });
+
+function renderRegimes(){
+  var revenue = num("revenue"), meiOff = !meiEligible(revenue);
+  els.regimes.innerHTML = REGIMES.map(function(r){
+    var dis = r.id==="mei" && meiOff;
+    var cls = "regime-btn" + (r.id===state.regime ? " active" : "");
+    var small = dis ? "Indisponível: faturamento acima de R$ 81 mil/ano." : r.hint;
+    var html = '<button type="button" class="' + cls + '" data-regime="' + r.id + '" aria-pressed="' + (r.id===state.regime) + '"';
+    if(dis) html += " disabled";
+    html += "><strong>" + r.name + "</strong><small>" + small + "</small></button>";
+    return html;
+  }).join("");
+  Array.prototype.forEach.call(els.regimes.querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ state.regime=b.getAttribute("data-regime"); state.dirty=true; renderRegimes(); updateRegimeHint(); render(); });
+  });
+}
+function updateRegimeHint(){
+  var r = REGIMES.filter(function(x){return x.id===state.regime;})[0];
+  var extra = "", revenue = num("revenue");
+  if(state.regime==="simples") extra = " Este nicho usa o Anexo "+anexoUsado(revenue)+" do Simples"+(state.niche.fatorR && nicheType()==="servico" ? " (definido pelo Fator R)" : "")+".";
+  if(state.regime==="mei") extra = " DAS deste nicho: "+fmt2(state.niche.das)+"/mês.";
+  els.regimeHint.textContent = r.hint + extra;
+}
+
+/* ---------- fixed-cost breakdown (editable, synced) ---------- */
+var breakdown = [];
+function renderBreakdown(){
+  var rows = breakdown.map(function(b,i){ return '<div class="brow"><span>'+b[0]+'</span><span class="bmoney">R$ <input type="number" min="0" step="50" data-bi="'+i+'" value="'+Math.round(b[1])+'" aria-label="'+b[0]+'"></span></div>'; }).join("");
+  els.presetBox.innerHTML = "<h4>Detalhamento do custo fixo — editável</h4>"+rows
+    +'<div class="brow"><span><strong>Total de custo fixo</strong></span><b class="mono" id="bdTotal">'+fmt(num("fixed"))+'</b></div>'
+    +'<p class="hint" style="margin-top:8px">'+state.niche.tip+'</p>';
+  Array.prototype.forEach.call(els.presetBox.querySelectorAll("input[data-bi]"), function(inp){
+    inp.addEventListener("input", function(){
+      var i = parseInt(inp.getAttribute("data-bi"),10); breakdown[i][1] = parseFloat(inp.value)||0;
+      var total = breakdown.reduce(function(s,b){ return s+b[1]; },0);
+      els.fixed.value = Math.round(total); state.dirty = true;
+      var t = document.getElementById("bdTotal"); if(t) t.textContent = fmt(total);
+      render();
+    });
+  });
+}
+function syncBreakdownToTotal(){
+  var total = num("fixed"), sum = breakdown.reduce(function(s,b){ return s+b[1]; },0);
+  if(sum>0){ var f = total/sum; breakdown = breakdown.map(function(b){ return [b[0], b[1]*f]; }); }
+  else if(breakdown.length){ breakdown[breakdown.length-1][1] = total; }
+  renderBreakdown();
+}
+
+function applyPreset(){
+  var n = state.niche;
+  els.revenue.value = n.revenue; els.revenueRange.value = Math.min(250000, n.revenue);
+  els.fixed.value = n.fixed; els.varPct.value = n.varPct; els.varBrl.value = Math.round(n.revenue*n.varPct/100);
+  els.proLabore.value = n.proLabore; els.folha.value = n.folha;
+  els.formSub.textContent = n.desc; els.varHint.textContent = n.varHint;
+  breakdown = n.fixedBreakdown.map(function(b){ return [b[0], b[1]]; });
+  var extraFixed = n.fixed - breakdown.reduce(function(s,b){ return s+b[1]; },0);
+  if(Math.abs(extraFixed)>0) breakdown.push(["Folha fixa e demais itens", extraFixed]);
+  renderBreakdown();
+  state.dirty = false;
+}
+function selectNiche(id, apply){
+  state.niche = NICHES.filter(function(n){return n.id===id;})[0];
+  els.outroBox.style.display = state.niche.id==="outro" ? "block" : "none";
+  renderNiches();
+  if(apply) applyPreset();
+  updateRegimeHint(); render();
+}
+
+/* ---------- main render ---------- */
+function render(){
+  var revenue = num("revenue");
+  els.revenueRange.value = Math.min(250000, Math.max(1000, revenue||1000));
+  if(state.regime==="mei" && !meiEligible(revenue)) state.regime = "simples";
+  var varPctVal = num("varPct");
+  els.varPctLabel.textContent = varPctVal+"%";
+  var varCost = varCostFor(revenue);
+  els.varValue.textContent = fmt(varCost)+" em custos variáveis";
+  els.varBrlEquiv.textContent = revenue>0 ? "Equivale a "+pct(varCost/revenue)+" do faturamento atual." : "";
+  var g = num("growth"); els.growthLabel.textContent = (g>0?"+":"")+(g).toLocaleString("pt-BR")+"% ao mês";
+
+  var r = calc(state.regime, revenue);
+  var regimeName = REGIMES.filter(function(x){return x.id===state.regime;})[0].name;
+  els.resultSub.textContent = state.niche.name+" · "+regimeName+" · faturamento de "+fmt(revenue)+"/mês"+(r.proLabore>0 ? " · pró-labore de "+fmt(r.proLabore) : " · sem pró-labore informado");
+
+  animateNum(els.kProfit, r.profit, fmt);
+  els.kProfit.parentElement.classList.toggle("neg", r.profit<0);
+  var profitSign = r.profit<0 ? "neg" : "pos";
+  if(lastProfitSign!==null && lastProfitSign!==profitSign && !reduceMotion){
+    var hk = els.kProfit.parentElement;
+    hk.classList.remove("flash"); void hk.offsetWidth; hk.classList.add("flash");
+  }
+  lastProfitSign = profitSign;
+  updateTopbar(r.profit);
+  els.kProfitD.textContent = r.profit>=0 ? "O que sobra depois de custos, pró-labore e imposto." : "Prejuízo: os custos passam do faturamento.";
+  animateNum(els.kTax, r.tax, fmt);
+  els.kTaxD.textContent = state.regime==="mei" ? "DAS fixo de "+fmt2(state.niche.das)+" — não muda com o faturamento." : "Alíquota efetiva de "+pct(r.taxRate)+" sobre o faturamento.";
+  animateNum(els.kMargin, r.margin, pct);
+  els.kMarginD.textContent = r.margin>=0.15 ? "Margem confortável para este tipo de negócio." : (r.margin>=0.05 ? "Margem apertada: pouca folga para imprevistos." : (r.margin>=0 ? "Margem mínima: quase todo o lucro vai embora em custo." : "Margem negativa: você perde dinheiro a cada venda."));
+  var totalCosts = r.fixed + r.varCost + r.proLabore + r.tax;
+  animateNum(els.kCosts, totalCosts, fmt);
+  els.kCostsD.textContent = "Fixos "+fmt(r.fixed)+" + variáveis "+fmt(r.varCost)+" + pró-labore "+fmt(r.proLabore)+" + imposto "+fmt(r.tax)+".";
+
+  els.verdict.classList.toggle("bad", r.profit<0);
+  if(r.profit<0){
+    els.verdict.innerHTML = "<strong>Conta no vermelho.</strong> Faltam <strong>"+fmt(-r.profit)+"</strong> por mês para empatar. Os maiores cortes possíveis: custo fixo de "+fmt(r.fixed)+" e custo variável de "+pct(r.varPct)+" do faturamento.";
+  } else {
+    var months = r.profit>0 ? Math.ceil((r.fixed*3)/r.profit) : 0;
+    els.verdict.innerHTML = "<strong>Conta no azul.</strong> Sobram <strong>"+fmt(r.profit)+"</strong> por mês ("+fmt(r.profit*12)+" em 12 meses, sem crescimento)"+(r.proLabore>0 ? " — além do seu pró-labore de "+fmt(r.proLabore) : "")+". Guardando todo o lucro, você monta uma reserva de 3 meses de custo fixo em cerca de <strong>"+months+" meses</strong>.";
+  }
+
+  var annual = revenue*12;
+  if(annual>MEI_LIMIT && annual<=MEI_LIMIT*1.2){
+    els.meiAlert.classList.add("show");
+    els.meiAlert.textContent = "Atenção: "+fmt(annual)+" por ano passa do limite do MEI (R$ 81 mil/ano). O MEI fica indisponível nesta simulação — compare Simples, Presumido e Regular.";
+  } else if(state.regime!=="mei" && annual<=MEI_LIMIT){
+    els.meiAlert.classList.add("show");
+    els.meiAlert.textContent = "Seu faturamento anual estimado ("+fmt(annual)+") cabe no limite do MEI (R$ 81 mil/ano). Compare o DAS fixo de "+fmt2(state.niche.das)+" com o regime atual na tabela abaixo — muitas vezes ele sai mais barato.";
+  } else if(annual>MEI_LIMIT*1.2){
+    els.meiAlert.classList.add("show");
+    els.meiAlert.textContent = "Faturamento anual de "+fmt(annual)+": bem acima do limite do MEI (R$ 81 mil/ano), que por isso não entra como opção válida na comparação.";
+  } else { els.meiAlert.classList.remove("show"); }
+  els.lossAlert.classList.toggle("show", r.profit<0);
+  if(r.profit<0) els.lossAlert.textContent = "Com prejuízo de "+fmt(-r.profit)+"/mês, o caixa aguenta pouco: reveja preço, custo variável e custo fixo antes de pensar em crescer.";
+
+  var be = breakEven(revenue);
+  els.beNow.textContent = fmt(revenue);
+  if(!isFinite(be)){
+    els.beNeed.textContent = "não fecha";
+    els.beHint.textContent = "Com custo variável de "+pct(r.varPct)+" e essa carga de imposto, cada real vendido não cobre os custos proporcionais — não existe faturamento que empate a conta sem mudar preço ou custo.";
+    els.beFill.style.width = "0%"; els.beMarker.style.left = "98%";
+  } else {
+    els.beNeed.textContent = fmt(be);
+    var ratio = revenue>0 ? be/revenue : 0;
+    els.beHint.textContent = revenue>=be
+      ? "Você já fatura "+fmt(revenue-be)+" acima do mínimo para não ter prejuízo ("+pct(1-ratio)+" de folga)."
+      : "Faltam "+fmt(be-revenue)+" de faturamento mensal para sair do prejuízo, mantidos os custos atuais.";
+    var scaleMax = Math.max(revenue, be)*1.25;
+    els.beFill.style.width = Math.min(100, revenue/scaleMax*100)+"%";
+    els.beMarker.style.left = Math.min(97, be/scaleMax*100)+"%";
+  }
+
+  renderFator(revenue);
+  renderRegimes();
+  renderDecomp(revenue, r);
+  renderCompare(revenue);
+  renderProjection(revenue);
+  renderDiagnosis(revenue, r, be);
+  renderWhatIf(revenue, r);
+  renderReforma(revenue, r);
+  renderDashboard(revenue, r, be);
+  updateRegimeHint();
+  saveToHash();
+}
+
+function renderFator(revenue){
+  var n = state.niche;
+  if(!(n.fatorR && nicheType()==="servico")){ els.fatorBox.style.display="none"; return; }
+  els.fatorBox.style.display="block";
+  var fr = fatorR(revenue), anexo = anexoUsado(revenue);
+  var need = Math.max(0, revenue*0.28 - folhaTotal());
+  els.fatorBox.innerHTML = "<h4>Fator R — Simples Nacional</h4>"
+    +'<div class="brow"><span>Folha (salários + pró-labore)</span><b>'+fmt(folhaTotal())+'</b></div>'
+    +'<div class="brow"><span>Fator R (folha ÷ faturamento)</span><b>'+pct(fr)+'</b></div>'
+    +'<div class="brow"><span>Anexo aplicado</span><b>Anexo '+anexo+'</b></div>'
+    +'<p class="hint" style="margin-top:8px">'+(fr>=0.28
+      ? "Você está no Anexo III, o mais barato para este serviço. Mantenha a folha em pelo menos 28% da receita."
+      : "Você caiu no Anexo V, mais caro. Faltam "+fmt(need)+"/mês de folha (salários ou pró-labore maior, com os encargos) para voltar ao Anexo III — compare esse custo com a economia de imposto na tabela de regimes.")+'</p>';
+}
+
+function renderDecomp(revenue, r){
+  var d = taxDetail(state.regime, revenue, r.fixed, r.varCost, r.proLabore);
+  var rows = d.parts.map(function(p){ return '<div class="brow"><span>'+p[0]+'</span><b>'+fmt(p[1])+'</b></div>'; }).join("");
+  els.taxDecomp.innerHTML = "<h4 style='font-family:Archivo,sans-serif;font-size:.92rem;margin:0 0 6px'>De onde vem o imposto — "+REGIMES.filter(function(x){return x.id===state.regime;})[0].name+"</h4>"+rows
+    +'<div class="brow"><span><strong>Total estimado</strong></span><b>'+fmt(d.total)+'</b></div><p class="hint">'+d.note+'</p>';
+}
+
+function renderCompare(revenue){
+  var results = REGIMES.map(function(rg){ return { rg:rg, c:calc(rg.id, revenue), ok: rg.id!=="mei" || meiEligible(revenue) }; });
+  var valid = results.filter(function(x){ return x.ok; });
+  var best = valid.slice().sort(function(a,b){ return b.c.profit-a.c.profit; })[0];
+  els.compareBody.innerHTML = results.map(function(x){
+    if(!x.ok) return "<tr class=\"blocked\"><td>"+x.rg.name+"<span class=\"tag off\">indisponível</span><div class=\"hint\">acima do limite anual do MEI ("+fmt(MEI_LIMIT)+")</div></td><td class=\"num\" data-l=\"Imposto / mês\">—</td><td class=\"num\" data-l=\"Alíquota efetiva\">—</td><td class=\"num\" data-l=\"Lucro líquido\">—</td></tr>";
+    var isBest = best && x.rg.id===best.rg.id;
+    return "<tr"+(isBest?" class=\"best\"":"")+"><td>"+x.rg.name+(isBest?'<span class="tag">menor imposto / maior lucro</span>':"")
+      +"</td><td class=\"num\" data-l=\"Imposto / mês\">"+fmt(x.c.tax)+"</td><td class=\"num\" data-l=\"Alíquota efetiva\">"+(x.rg.id==="mei"?"fixo":pct(x.c.taxRate))+"</td><td class=\"num\" data-l=\"Lucro líquido\">"+fmt(x.c.profit)+"</td></tr>";
+  }).join("");
+}
+
+function renderProjection(revenue){
+  var animChart = !renderProjection.seen && !reduceMotion; renderProjection.seen = true;
+  var growth = num("growth")/100;
+  var rows = [], cum = 0, rev = revenue;
+  for(var m=1;m<=12;m++){
+    if(m>1) rev = rev*(1+growth);
+    var c = calc(state.regime, rev);
+    var pInt = Math.round(c.profit); /* integer-rounded monthly profit: displayed values sum exactly to the accumulated total */
+    cum += pInt;
+    rows.push({m:m, rev:rev, profit:pInt, cum:cum});
+  }
+  els.projSub.textContent = "Faturamento "+(growth>=0?"crescendo ":"caindo ")+Math.abs(growth*100).toLocaleString("pt-BR")+"% ao mês, custos fixos e pró-labore mantidos e imposto recalculado a cada mês no regime escolhido.";
+  els.projBody.innerHTML = rows.map(function(x){
+    return "<tr><td>Mês "+x.m+"</td><td class=\"num\">"+fmt(x.rev)+"</td><td class=\"num\">"+fmt(x.profit)+"</td><td class=\"num\"><strong>"+fmt(x.cum)+"</strong></td></tr>";
+  }).join("");
+  /* Dual-scale chart: bars scaled to monthly profit, line scaled to accumulated cash — separately. */
+  var W=680,H=230,padL=10,padR=10,padB=26,padT=30, plotW=W-padL-padR, plotH=H-padT-padB;
+  var maxP = Math.max.apply(null, rows.map(function(x){return x.profit;}).concat([1]));
+  var minP = Math.min.apply(null, rows.map(function(x){return x.profit;}).concat([0]));
+  var maxC = Math.max.apply(null, rows.map(function(x){return x.cum;}).concat([1]));
+  var minC = Math.min.apply(null, rows.map(function(x){return x.cum;}).concat([0]));
+  function Yp(v){ return padT + (maxP-v)/((maxP-minP)||1)*plotH; }
+  function Yc(v){ return padT + (maxC-v)/((maxC-minC)||1)*plotH; }
+  var bw = plotW/12;
+  var bars = rows.map(function(x,i){
+    var y0=Yp(0), y1=Yp(x.profit), top=Math.min(y0,y1), h=Math.max(3,Math.abs(y1-y0));
+    return '<rect x="'+(padL+i*bw+bw*0.22)+'" y="'+top+'" width="'+(bw*0.56)+'" height="'+h+'" rx="4" fill="'+(x.profit<0?"#c0392b":"#0f6b4f")+'" opacity="0.85"'+(animChart?' class="cbar" style="transform-origin:50% '+(x.profit<0?"0":"100")+'%"':"")+'><title>Mês '+x.m+": lucro "+fmt(x.profit)+"</title></rect>"
+      +'<text x="'+(padL+i*bw+bw/2)+'" y="'+(H-8)+'" font-size="10" text-anchor="middle" fill="currentColor" opacity="0.6">M'+x.m+'</text>';
+  }).join("");
+  var pts = rows.map(function(x,i){ return (padL+i*bw+bw/2)+","+Yc(x.cum); }).join(" ");
+  var dots = rows.map(function(x,i){ return '<circle cx="'+(padL+i*bw+bw/2)+'" cy="'+Yc(x.cum)+'" r="3.5" fill="#e9a23b" stroke="var(--panel)" stroke-width="2"><title>Caixa acumulado: '+fmt(x.cum)+"</title></circle>"; }).join("");
+  var zero = minP<0 ? '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Yp(0)+'" y2="'+Yp(0)+'" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4 4"/>' : "";
+  els.chart.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Gráfico de lucro mensal e caixa acumulado em 12 meses, com escalas separadas" style="color:var(--ink)">'
+    +'<text x="'+padL+'" y="13" font-size="11" fill="currentColor" opacity="0.7">■ lucro do mês (escala até '+fmt(maxP)+')</text>'
+    +'<text x="'+padL+'" y="26" font-size="11" fill="currentColor" opacity="0.7"><tspan fill="#e9a23b">●</tspan> caixa acumulado (escala própria, até '+fmt(maxC)+')</text>'
+    + zero + bars + '<polyline points="'+pts+'" fill="none" stroke="#e9a23b" stroke-width="2.5" stroke-linejoin="round"'+(animChart?' pathLength="1" class="cline"':"")+'/>'+dots+'</svg>';
+}
+
+/* ---------- diagnosis ---------- */
+function renderDiagnosis(revenue, r, be){
+  var findings = [], score = 0, parts = {};
+  parts.margem = r.margin>=0.20?30 : r.margin>=0.10?22 : r.margin>=0.05?14 : r.margin>=0?7 : 0;
+  var cushion = (isFinite(be) && revenue>0) ? 1-(be/revenue) : -1;
+  parts.folga = cushion>=0.40?25 : cushion>=0.25?19 : cushion>=0.10?12 : cushion>=0?6 : 0;
+  var fixedRatio = revenue>0 ? (r.fixed+r.proLabore)/revenue : 1;
+  parts.fixo = fixedRatio<=0.30?20 : fixedRatio<=0.45?14 : fixedRatio<=0.60?8 : 3;
+  parts.imposto = r.taxRate<=0.08?15 : r.taxRate<=0.15?11 : r.taxRate<=0.22?7 : 3;
+  var annual = revenue*12;
+  parts.limite = annual>MEI_LIMIT ? (state.regime==="mei"?0:10) : annual>65000 ? 5 : 10;
+  score = parts.margem+parts.folga+parts.fixo+parts.imposto+parts.limite;
+  if(r.margin<0.05) findings.push("Margem de "+pct(r.margin)+" é o ponto mais fraco: quase tudo que entra sai em custo, pró-labore e imposto.");
+  else if(r.margin<0.15) findings.push("Margem de "+pct(r.margin)+": funciona, mas um mês fraco ou um custo surpresa apaga o lucro.");
+  else findings.push("Margem de "+pct(r.margin)+" sustenta o negócio com folga.");
+  if(isFinite(be)) findings.push(cushion>=0 ? "Você fatura "+pct(Math.max(0,cushion))+" acima do ponto de equilíbrio ("+fmt(be)+")." : "Você está abaixo do ponto de equilíbrio ("+fmt(be)+"): hoje o negócio perde dinheiro.");
+  else findings.push("Não há ponto de equilíbrio com esses custos proporcionais — preço ou custo variável precisam mudar.");
+  if(fixedRatio>0.45) findings.push("Custo fixo + pró-labore consomem "+pct(fixedRatio)+" do faturamento: estrutura pesada para o tamanho atual.");
+  if(r.taxRate>0.15) findings.push("Imposto efetivo de "+pct(r.taxRate)+" pesa na conta — vale comparar regimes e o Fator R com um contador.");
+  if(annual>65000 && annual<=MEI_LIMIT) findings.push("Você está a "+fmt(MEI_LIMIT-annual)+" do limite anual do MEI: crescer sem planejar a troca de regime gera desenquadramento retroativo.");
+  if(annual>MEI_LIMIT) findings.push("Faturamento anual de "+fmt(annual)+" está fora do MEI — a comparação já considera só os regimes válidos.");
+  var grade = score>=85?"Excelente":score>=70?"Boa":score>=50?"Atenção":score>=30?"Frágil":"Crítica";
+  state.lastScore = score; state.lastGrade = grade;
+  animateNum(els.scoreVal, score, fmtInt);
+  els.scoreGrade.textContent = grade;
+  els.scoreArc.style.strokeDashoffset = (339.3*(1-score/100)).toFixed(1);
+  els.scoreArc.style.stroke = score>=70?"var(--accent)":score>=50?"var(--amber)":"var(--red)";
+  els.scoreHeadline.textContent = score>=85?"Negócio saudável: o desafio agora é crescer sem perder a margem." : score>=70?"Negócio saudável, com pontos de atenção pontuais." : score>=50?"Negócio no limite: funciona, mas sem colchão para imprevistos." : score>=30?"Negócio frágil: a estrutura atual consome quase todo o resultado." : "Situação crítica: do jeito atual, o negócio perde dinheiro ou fica a um mês ruim do prejuízo.";
+  els.diagList.innerHTML = findings.map(function(f){ return "<li>"+f+"</li>"; }).join("");
+
+  /* action plan from levers */
+  var levers = [];
+  var upPrice = calc(state.regime, revenue*1.05);
+  levers.push({ gain: upPrice.profit - r.profit, text:"<strong>Preço / ticket:</strong> vender 5% mais caro (ou 5% a mais de volume) levaria o lucro a "+fmt(upPrice.profit)+"/mês ("+fmt(upPrice.profit-r.profit)+" a mais). Reveja a tabela de preços antes de cortar custo." });
+  var cutFixed = calc(state.regime, revenue, { fixed: r.fixed*0.9 });
+  levers.push({ gain: cutFixed.profit - r.profit, text:"<strong>Custo fixo:</strong> cortar 10% do custo fixo ("+fmt(r.fixed*0.1)+") elevaria o lucro para "+fmt(cutFixed.profit)+"/mês. Comece renegociando o maior item do detalhamento." });
+  var regimesAlt = REGIMES.filter(function(x){ return x.id!==state.regime && (x.id!=="mei" || meiEligible(revenue)); }).map(function(x){ return { name:x.name, c:calc(x.id, revenue) }; }).sort(function(a,b){ return b.c.profit-a.c.profit; });
+  if(regimesAlt.length && regimesAlt[0].c.profit > r.profit) levers.push({ gain: regimesAlt[0].c.profit - r.profit, text:"<strong>Regime tributário:</strong> no "+regimesAlt[0].name+" o lucro estimado sobe para "+fmt(regimesAlt[0].c.profit)+"/mês ("+fmt(regimesAlt[0].c.profit-r.profit)+" a mais). Valide com um contador antes de trocar." });
+  if(state.niche.fatorR && nicheType()==="servico" && fatorR(revenue)<0.28){
+    var needF = revenue*0.28 - folhaTotal();
+    levers.push({ gain: 1, text:"<strong>Fator R:</strong> faltam "+fmt(needF)+"/mês de folha para o Anexo III. Aumentar o pró-labore custa INSS, mas pode economizar mais em imposto — simule subindo o pró-labore e compare." });
+  }
+  if(!(regimesAlt.length && regimesAlt[0].c.profit > r.profit)) levers.push({ gain: 0.5, text:"<strong>Regime tributário:</strong> você já está no regime estimado mais barato para estes números ("+regimeNameAtual()+"). Reavalie a cada mudança grande de faturamento ou folha." });
+  levers.sort(function(a,b){ return b.gain-a.gain; });
+  els.planSteps.innerHTML = levers.slice(0,3).map(function(l,i){ return '<div class="plan-step"><span class="n">'+(i+1)+'</span><span>'+l.text+'</span></div>'; }).join("");
+}
+function regimeNameAtual(){ return REGIMES.filter(function(x){return x.id===state.regime;})[0].name; }
+
+/* ---------- what-if ---------- */
+function renderWhatIf(revenue, r){
+  var dRev = num("wiPrice")/100, dFixed = num("wiFixed")/100, dVar = num("wiVar")/100, hire = num("wiHire");
+  els.wiPriceLabel.textContent = (dRev>=0?"+":"")+(dRev*100).toLocaleString("pt-BR")+"%";
+  els.wiFixedLabel.textContent = (dFixed>=0?"+":"")+(dFixed*100).toLocaleString("pt-BR")+"%";
+  els.wiVarLabel.textContent = (dVar>=0?"+":"")+(dVar*100).toLocaleString("pt-BR")+" p.p.";
+  var newRev = revenue*(1+dRev);
+  var baseVarPct = revenue>0 ? r.varCost/revenue : 0;
+  var newVarCost = newRev * Math.max(0, baseVarPct + dVar);
+  var scen = calc(state.regime, newRev, { fixed: r.fixed*(1+dFixed)+hire, varCost: newVarCost });
+  els.wiNow.textContent = fmt(r.profit);
+  els.wiNew.textContent = fmt(scen.profit);
+  var diff = scen.profit - r.profit;
+  els.wiDiff.textContent = (diff>=0?"+ ":"− ")+fmt(Math.abs(diff));
+  els.wiDiff.className = "v "+(diff>=0?"pos":"negc");
+  els.wiNote.textContent = "No cenário: faturamento de "+fmt(newRev)+", custo fixo de "+fmt(scen.fixed)+", custo variável de "+pct(scen.varPct)+" e imposto recalculado ("+fmt(scen.tax)+"). Em 12 meses, a diferença seria de "+fmt(diff*12)+".";
+}
+
+/* ---------- reforma CBS/IBS ---------- */
+function reformaTax(revenue, varCost, proLabore, fixed, phase){
+  /* phase = share of the new system in force (0..1) applied to consumption taxes */
+  var valueAdded = Math.max(0, revenue - varCost);
+  var newCons = valueAdded * CBS_IBS_FULL;
+  var cur = taxDetail(state.regime==="mei"?"simples":state.regime, revenue, fixed, varCost, proLabore);
+  /* taxDetail returns { total, parts, note } — it has no taxRate field.
+     Derive the current effective rate from the total instead: using the
+     old undefined field made curConsRate NaN and poisoned every phase. */
+  var curRate = revenue>0 ? (cur.total||0)/revenue : 0;
+  var curConsRate = (state.regime==="simples" || state.regime==="mei")
+    ? curRate*0.7
+    : (REGULAR_SPLIT[nicheType()].reduce(function(s,p){return s+p[1];},0));
+  var curCons = revenue*curConsRate;
+  var cons = curCons*(1-phase) + newCons*phase;
+  var rest = cur.total - curCons;
+  var totalEst = cons + Math.max(0, rest);
+  return isFinite(totalEst) ? Math.max(0, totalEst) : Math.max(0, cur.total||0);
+}
+function renderReforma(revenue, r){
+  var phases = [
+    { yr:"2026", f:0.02, txt:"Ano de teste: CBS de 0,9% e IBS de 0,1%, compensados com a redução de PIS/COFINS. Custo prático quase zero — é ano de adaptar sistema e nota fiscal." },
+    { yr:"2027", f:0.34, txt:"CBS entra cheia e PIS/COFINS são extintos. IBS segue em 0,1%. Quem vende para empresa começa a gerar crédito de CBS." },
+    { yr:"2029–2032", f:0.65, txt:"Transição longa: o IBS sobe um degrau por ano (1% → 10% → 20% → 40% da alíquota cheia, em termos proporcionais) enquanto ICMS e ISS caem na mesma proporção." },
+    { yr:"2033", f:1, txt:"Sistema novo integral: ICMS e ISS extintos, CBS e IBS cheios sobre o valor agregado, com crédito amplo sobre compras." }
+  ];
+  els.timeline.innerHTML = phases.map(function(p){
+    var t = reformaTax(revenue, r.varCost, r.proLabore, r.fixed, p.f);
+    return '<div class="tl"><div class="yr">'+p.yr+'</div><p>'+p.txt+'</p><div class="tv">Imposto estimado: '+fmt(t)+'/mês</div></div>';
+  }).join("");
+  var is33 = state.reformaView==="2033";
+  var tShow = is33 ? reformaTax(revenue, r.varCost, r.proLabore, r.fixed, 1) : r.tax;
+  var pShow = revenue - r.fixed - r.varCost - r.proLabore - tShow;
+  els.rfTaxK.textContent = is33 ? "Imposto estimado em 2033" : "Imposto estimado hoje";
+  els.rfProfitK.textContent = is33 ? "Lucro estimado em 2033" : "Lucro estimado hoje";
+  els.rfTax.textContent = fmt(tShow);
+  els.rfTaxD.textContent = is33 ? "CBS/IBS cheios sobre o valor agregado, mantidos faturamento e custos de hoje." : "Regime atual ("+regimeNameAtual()+"), com as regras de hoje.";
+  els.rfProfit.textContent = fmt(pShow);
+  els.rfProfitD.textContent = "Diferença para hoje: "+(pShow-r.profit>=0?"+":"−")+fmt(Math.abs(pShow-r.profit))+"/mês. Negócios com muito custo creditável tendem a perder menos — ou até ganhar.";
+  els.rfToday.classList.toggle("active", !is33);
+  els.rf2033.classList.toggle("active", is33);
+}
+els.rfToday.addEventListener("click", function(){ state.reformaView="today"; render(); });
+els.rf2033.addEventListener("click", function(){ state.reformaView="2033"; render(); });
+
+
+/* ---------- dashboard final (passo 3) ---------- */
+function dashboardShareText(){
+  var revenue = num("revenue"), r = calc(state.regime, revenue), be = breakEven(revenue);
+  var growth = num("growth")/100, rev = revenue, cum = 0;
+  for(var m=1;m<=12;m++){ if(m>1) rev = rev*(1+growth); cum += Math.round(calc(state.regime, rev).profit); }
+  var results = REGIMES.filter(function(rg){ return rg.id!=="mei" || meiEligible(revenue); }).map(function(rg){ return {name:rg.name, c:calc(rg.id, revenue)}; }).sort(function(a,b){return b.c.profit-a.c.profit;});
+  var best = results[0];
+  var txt = summaryText()
+    + "\nCaixa acumulado em 12 meses (projeção): "+fmt(cum)
+    + (best ? "\nMelhor regime estimado: "+best.name+" (lucro de "+fmt(best.c.profit)+"/mês)" : "")
+    + (state.lastScore!==null && state.lastScore!==undefined ? "\nDiagnóstico: "+state.lastScore+"/100 — "+(state.lastGrade||"") : "")
+    + "\n\nFeito no Simulador de Finanças por Nicho. Estimativas de planejamento — não é cálculo oficial.";
+  return txt;
+}
+function renderDashboard(revenue, r, be){
+  var titleEl = document.getElementById("dashTitle");
+  if(titleEl) titleEl.textContent = state.niche.short+" — "+regimeNameAtual();
+  var subEl = document.getElementById("dashSub");
+  if(subEl) subEl.textContent = state.niche.name+" · faturamento de "+fmt(revenue)+"/mês · custos e imposto recalculados com os seus números.";
+  var dp = document.getElementById("dashProfit");
+  if(dp) animateNum(dp, r.profit, fmt);
+  var dw = document.getElementById("dashProfitWrap");
+  if(dw) dw.classList.toggle("neg", r.profit<0);
+  var dpd = document.getElementById("dashProfitD");
+  if(dpd) dpd.textContent = r.profit>=0 ? "É o que sobra depois de custos fixos, variáveis, pró-labore e imposto." : "Prejuízo no mês: os custos passam do faturamento — veja o plano abaixo.";
+  var ds = document.getElementById("dashScore");
+  if(ds && state.lastScore!==null && state.lastScore!==undefined) animateNum(ds, state.lastScore, fmtInt);
+  var dsg = document.getElementById("dashScoreGrade");
+  if(dsg) dsg.textContent = state.lastGrade || "nota";
+  // best regime
+  var valid = REGIMES.filter(function(rg){ return rg.id!=="mei" || meiEligible(revenue); }).map(function(rg){ return {name:rg.name, id:rg.id, c:calc(rg.id, revenue)}; }).sort(function(a,b){return b.c.profit-a.c.profit;});
+  var best = valid[0];
+  var db = document.getElementById("dashBest");
+  if(db && best) db.textContent = "★ Melhor regime estimado: "+best.name+" — lucro de "+fmt(best.c.profit)+"/mês"+(best.id===state.regime ? " (é o regime que você selecionou)" : " · diferença de "+fmt(best.c.profit-r.profit)+"/mês para o regime atual");
+  // KPIs
+  var dm = document.getElementById("dashMargin"); if(dm) animateNum(dm, r.margin, pct);
+  var dmd = document.getElementById("dashMarginD"); if(dmd) dmd.textContent = r.margin>=0.15?"Margem confortável.":(r.margin>=0?"Margem apertada.":"Margem negativa.");
+  var dt = document.getElementById("dashTax"); if(dt) animateNum(dt, r.tax, fmt);
+  var dtd = document.getElementById("dashTaxD"); if(dtd) dtd.textContent = "Alíquota efetiva de "+pct(r.taxRate)+" sobre o faturamento.";
+  var dbe = document.getElementById("dashBE"); if(dbe) dbe.textContent = isFinite(be)?fmt(be):"Não fecha";
+  var dbed = document.getElementById("dashBED"); if(dbed) dbed.textContent = isFinite(be) ? (revenue>=be ? "Você fatura "+fmt(revenue-be)+" acima do mínimo." : "Faltam "+fmt(be-revenue)+" para empatar.") : "Revise preço ou custo variável.";
+  // projection 12m
+  var growth = num("growth")/100, rev = revenue, cum = 0, rows=[];
+  for(var m=1;m<=12;m++){ if(m>1) rev = rev*(1+growth); var cc = calc(state.regime, rev); var pi = Math.round(cc.profit); cum+=pi; rows.push({m:m, profit:pi, cum:cum}); }
+  var dc = document.getElementById("dashCash12"); if(dc) animateNum(dc, cum, fmt);
+  // pie of costs
+  var slices = [
+    {label:"Custos fixos", value:r.fixed, color:"#0f6b4f"},
+    {label:"Custos variáveis", value:r.varCost, color:"#e9a23b"},
+    {label:"Pró-labore", value:r.proLabore, color:"#5b8def"},
+    {label:"Imposto", value:r.tax, color:"#c0392b"}
+  ].filter(function(s){return s.value>0;});
+  var totalCosts = slices.reduce(function(s,x){return s+x.value;},0) || 1;
+  var pieEl = document.getElementById("dashPie");
+  if(pieEl){
+    var C = 2*Math.PI*70, off = 0, circles="";
+    slices.forEach(function(s){
+      var len = s.value/totalCosts*C;
+      circles += '<circle cx="90" cy="90" r="70" fill="none" stroke="'+s.color+'" stroke-width="30" stroke-dasharray="'+Math.max(0,len-2)+' '+(C-len+2)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 90 90)"/>';
+      off += len;
+    });
+    if(!slices.length) circles = '<circle cx="90" cy="90" r="70" fill="none" stroke="var(--panel-2)" stroke-width="30"/>';
+    pieEl.innerHTML = '<svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Gráfico de pizza da composição dos custos">'+circles+'<text x="90" y="86" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.65">Custos totais</text><text x="90" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">'+fmt(totalCosts)+'</text></svg>';
+  }
+  var leg = document.getElementById("dashLegend");
+  if(leg) leg.innerHTML = slices.map(function(s){ return '<div><span><span class="dot" style="background:'+s.color+'"></span>'+s.label+'</span><b class="mono">'+fmt(s.value)+' · '+pct(s.value/totalCosts)+'</b></div>'; }).join("") || '<div>Sem custos informados.</div>';
+  // bars
+  var barsEl = document.getElementById("dashBars");
+  if(barsEl){
+    var maxAbs = Math.max.apply(null, rows.map(function(x){return Math.abs(x.profit);}).concat([1]));
+    barsEl.innerHTML = rows.map(function(x){
+      var h = Math.max(6, Math.abs(x.profit)/maxAbs*100);
+      return '<div class="dash-bar'+(x.profit<0?" neg":"")+'"><i style="height:'+h+'%"></i><span>M'+x.m+'</span></div>';
+    }).join("");
+  }
+  var bn = document.getElementById("dashBarsNote");
+  if(bn) bn.textContent = "Lucro projetado mês a mês com crescimento de "+(growth*100).toLocaleString("pt-BR")+"% ao mês. Caixa acumulado em 12 meses: "+fmt(cum)+".";
+  // plan copy
+  var planEl = document.getElementById("dashPlan");
+  if(planEl && els.planSteps) planEl.innerHTML = els.planSteps.innerHTML;
+  // share links — LinkedIn e Telegram levam o endereço da página com o estado da simulação no hash #s=
+  var txt = dashboardShareText(), enc = encodeURIComponent(txt);
+  var subj = encodeURIComponent("Minha simulação — "+state.niche.short);
+  var setHref = function(id, href){ var el=document.getElementById(id); if(el) el.setAttribute("href", href); };
+  var shareUrl = "";
+  try{
+    var shareCode = btoa(unescape(encodeURIComponent(JSON.stringify(simData()))));
+    shareUrl = window.location.href.split("#")[0] + "#s=" + shareCode;
+  }catch(e){ shareUrl = ""; }
+  var encUrl = encodeURIComponent(shareUrl);
+  setHref("dashWa", "https://wa.me/?text="+enc);
+  setHref("dashTg", "https://t.me/share/url?url="+encUrl+"&text="+enc);
+  setHref("dashFb", "https://www.facebook.com/sharer/sharer.php?quote="+enc);
+  setHref("dashX", "https://twitter.com/intent/tweet?text="+enc);
+  setHref("dashIn", "https://www.linkedin.com/sharing/share-offsite/?url="+encUrl);
+  setHref("dashMail", "mailto:?subject="+subj+"&body="+enc);
+}
+
+/* ---------- abrir do zero + preço ideal + PDF ---------- */
+function gv(id){ var e=document.getElementById(id); if(!e) return 0; var v=parseFloat(e.value); return isNaN(v)?0:v; }
+function renderStart(){
+  var invest=gv("startInvest"), giro=gv("startGiro"), rev=gv("startRevenue"), fixed=gv("startFixed"), varPct=gv("startVarPct"), taxPct=gv("startTaxPct"), pro=gv("startProLabore"), growth=gv("startGrowth2");
+  var vl=document.getElementById("startVarPctLabel"); if(vl) vl.textContent=varPct+"%";
+  var tl=document.getElementById("startTaxPctLabel"); if(tl) tl.textContent=(taxPct).toLocaleString("pt-BR")+"%";
+  var gl=document.getElementById("startGrowthLabel"); if(gl) gl.textContent=(growth>0?"+":"")+(growth).toLocaleString("pt-BR")+"%";
+  var total=invest+giro;
+  var varCost=rev*varPct/100, tax=rev*taxPct/100, profit=rev-fixed-varCost-pro-tax;
+  var margin= rev>0? profit/rev:0;
+  var set=function(id,txt){ var e=document.getElementById(id); if(e) e.textContent=txt; };
+  set("startTotal", fmt(total)); set("startTotalD", "Investimento inicial "+fmt(invest)+" + capital de giro "+fmt(giro)+".");
+  set("startProfit", fmt(profit)); set("startProfitD", "Faturamento "+fmt(rev)+" − fixos "+fmt(fixed)+" − variáveis "+fmt(varCost)+" − pró-labore "+fmt(pro)+" − imposto "+fmt(tax)+". Margem de "+pct(margin)+".");
+  if(profit>0){
+    var pb=total/profit;
+    set("startPayback", pb.toLocaleString("pt-BR",{maximumFractionDigits:1})+" meses");
+    set("startPaybackD", "Mantido o lucro de "+fmt(profit)+"/mês, você recupera os "+fmt(total)+" em cerca de "+Math.ceil(pb)+" meses.");
+  } else {
+    set("startPayback", "Não retorna");
+    set("startPaybackD", "Com lucro mensal de "+fmt(profit)+", o investimento não se paga. Revise faturamento, custos ou preço.");
+  }
+  // tempo até ficar lucrativo: simula mês a mês com crescimento
+  var cum=-total, revM=rev, firstMonthly=null, firstCum=null;
+  for(var m=1;m<=120;m++){
+    if(m>1) revM=revM*(1+growth/100);
+    var pM=revM - fixed - revM*varPct/100 - revM*taxPct/100 - pro;
+    if(firstMonthly===null && pM>0) firstMonthly=m;
+    cum+=pM;
+    if(firstCum===null && cum>=0) firstCum=m;
+    if(firstMonthly!==null && firstCum!==null) break;
+  }
+  if(profit>0){
+    set("startLucrative", "Desde o 1º mês");
+    set("startLucrativeD", firstCum? ("O caixa acumulado fica positivo no mês "+firstCum+", já contando o crescimento de "+(growth).toLocaleString("pt-BR")+"% ao mês.") : "Lucro mensal positivo desde o início; o acumulado demora mais de 120 meses para ficar positivo com esse crescimento.");
+  } else if(firstMonthly!==null){
+    set("startLucrative", "A partir do mês "+firstMonthly);
+    set("startLucrativeD", firstCum? ("Com o crescimento informado, o lucro mensal fica positivo no mês "+firstMonthly+" e o acumulado fica positivo no mês "+firstCum+".") : "O lucro mensal fica positivo no mês "+firstMonthly+", mas o acumulado não fecha em 120 meses.");
+  } else {
+    set("startLucrative", "Não fica lucrativo");
+    set("startLucrativeD", "Com esses números, nem o lucro mensal fica positivo em 120 meses. É preciso vender mais, cobrar mais ou cortar custo.");
+  }
+  set("startNote", "Estimativa de planejamento: payback simples = total para começar ÷ lucro mensal. O tempo até ficar lucrativo considera o crescimento mês a mês sobre o faturamento, mantendo custos fixos e pró-labore.");
+}
+function renderPrice(){
+  var cost=gv("priceCost"), margin=gv("priceMargin"), varPct=gv("priceVarPct"), taxPct=gv("priceTaxPct");
+  var setL=function(id,txt){ var e=document.getElementById(id); if(e) e.textContent=txt; };
+  setL("priceMarginLabel", margin+"%"); setL("priceVarPctLabel", (varPct).toLocaleString("pt-BR")+"%"); setL("priceTaxPctLabel", (taxPct).toLocaleString("pt-BR")+"%");
+  var sum=(margin+varPct+taxPct)/100;
+  var dec=document.getElementById("priceDecomp"), note=document.getElementById("priceNote");
+  if(cost<=0){
+    setL("priceIdeal","—"); setL("priceProfit","—"); if(dec) dec.innerHTML=""; if(note) note.textContent="Informe o custo do produto ou serviço para calcular o preço ideal."; return;
+  }
+  if(sum>=1){
+    setL("priceIdeal","Não fecha"); setL("priceIdealD","Margem + variáveis + imposto somam "+pct(sum)+" do preço — passa de 100%.");
+    setL("priceProfit","—"); if(dec) dec.innerHTML=""; if(note) note.textContent="Reduza a margem desejada ou os percentuais por venda para o preço fechar."; return;
+  }
+  var price=cost/(1-sum);
+  var profit=price*margin/100, varVal=price*varPct/100, taxVal=price*taxPct/100;
+  setL("priceIdeal", fmt2(price)); setL("priceIdealD", "Markup de "+(cost>0?(price/cost).toLocaleString("pt-BR",{maximumFractionDigits:2})+"x":"—")+" sobre o custo de "+fmt2(cost)+".");
+  setL("priceProfit", fmt2(profit)); setL("priceProfitD", pct(margin/100)+" do preço de venda, já depois de variáveis e imposto.");
+  if(dec) dec.innerHTML='<h4 style="font-family:Archivo,sans-serif;font-size:.92rem;margin:0 0 6px">Como o preço se divide</h4>'
+    +'<div class="brow"><span>Custo do produto / serviço</span><b>'+fmt2(cost)+'</b></div>'
+    +'<div class="brow"><span>Custos variáveis ('+pct(varPct/100)+')</span><b>'+fmt2(varVal)+'</b></div>'
+    +'<div class="brow"><span>Imposto ('+pct(taxPct/100)+')</span><b>'+fmt2(taxVal)+'</b></div>'
+    +'<div class="brow"><span>Lucro por venda ('+pct(margin/100)+')</span><b>'+fmt2(profit)+'</b></div>'
+    +'<div class="brow"><span><strong>Preço ideal de venda</strong></span><b>'+fmt2(price)+'</b></div>';
+  if(note) note.textContent="Fórmula: preço = custo ÷ (1 − margem − variáveis − imposto). Se você vender 100 unidades a esse preço, o lucro estimado é de "+fmt2(profit*100)+", antes dos custos fixos do negócio.";
+}
+["startInvest","startGiro","startRevenue","startFixed","startVarPct","startTaxPct","startProLabore","startGrowth2"].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener("input", renderStart); });
+["priceCost","priceMargin","priceVarPct","priceTaxPct"].forEach(function(id){ var e=document.getElementById(id); if(e) e.addEventListener("input", renderPrice); });
+
+function generatePdfReport(){
+  var toastEl=document.getElementById("dashToast");
+  if(!window.jspdf || !window.jspdf.jsPDF){ if(toastEl) flash(toastEl, "Gerador de PDF não carregou — verifique a conexão e tente de novo."); return; }
+  try{
+    var revenue=num("revenue"), r=calc(state.regime, revenue), be=breakEven(revenue);
+    var valid=REGIMES.filter(function(rg){ return rg.id!=="mei" || meiEligible(revenue); }).map(function(rg){ return {name:rg.name, c:calc(rg.id, revenue)}; }).sort(function(a,b){return b.c.profit-a.c.profit;});
+    var best=valid[0];
+    var growth=num("growth")/100, revP=revenue, cum=0, proj=[];
+    for(var m=1;m<=12;m++){ if(m>1) revP=revP*(1+growth/100); var cc=calc(state.regime, revP); var pi=Math.round(cc.profit); cum+=pi; proj.push([m, revP, pi, cum]); }
+    var doc=new window.jspdf.jsPDF({unit:"mm", format:"a4"});
+    var W=210, marginX=16, y=0;
+    doc.setFillColor(11,77,56); doc.rect(0,0,W,34,"F");
+    doc.setTextColor(198,232,106); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("SIMULADOR DE FINANÇAS POR NICHO", marginX, 11);
+    doc.setTextColor(255,255,255); doc.setFontSize(19); doc.text("Relatório da simulação", marginX, 20);
+    doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.setTextColor(207,230,214);
+    doc.text(state.niche.name+"  •  "+regimeNameAtual(), marginX, 27);
+    y=44; doc.setTextColor(19,33,26);
+    doc.setFontSize(9); doc.setTextColor(90,107,96);
+    var today=new Date(); doc.text("Gerado em "+today.toLocaleDateString("pt-BR")+" às "+today.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}), marginX, y); y+=8;
+    function heading(t){ doc.setFont("helvetica","bold"); doc.setFontSize(12); doc.setTextColor(15,107,79); doc.text(t, marginX, y); y+=2; doc.setDrawColor(211,221,212); doc.line(marginX, y, W-marginX, y); y+=6; doc.setTextColor(19,33,26); }
+    function line(label, value){ doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.text(label, marginX, y); doc.setFont("helvetica","bold"); doc.text(String(value), W-marginX, y, {align:"right"}); y+=6.5; }
+    heading("Resumo do mês");
+    line("Nicho", state.niche.short);
+    line("Regime tributário", regimeNameAtual());
+    line("Faturamento mensal", fmt(revenue));
+    line("Custos fixos", fmt(r.fixed));
+    line("Custos variáveis", fmt(r.varCost)+" ("+pct(r.varPct)+")");
+    line("Pró-labore", fmt(r.proLabore));
+    line("Custos totais (fixos + variáveis + pró-labore + imposto)", fmt(r.fixed+r.varCost+r.proLabore+r.tax));
+    line("Imposto estimado", fmt(r.tax)+" ("+pct(r.taxRate)+")");
+    line("Lucro líquido", fmt(r.profit));
+    line("Margem líquida", pct(r.margin));
+    line("Ponto de equilíbrio", isFinite(be)? fmt(be) : "Não fecha com esses custos");
+    if(best) line("Melhor regime estimado", best.name+" — lucro de "+fmt(best.c.profit)+"/mês");
+    y+=3; heading("Diagnóstico");
+    doc.setFont("helvetica","normal"); doc.setFontSize(11);
+    var diagTxt="Nota do diagnóstico: "+(state.lastScore!==null && state.lastScore!==undefined ? state.lastScore+"/100 — "+(state.lastGrade||"") : "—");
+    doc.text(doc.splitTextToSize(diagTxt, W-marginX*2), marginX, y); y+=12;
+    heading("Projeção de 12 meses");
+    doc.setFont("helvetica","bold"); doc.setFontSize(10);
+    doc.text("Mês", marginX, y); doc.text("Faturamento", 62, y, {align:"right"}); doc.text("Lucro do mês", 122, y, {align:"right"}); doc.text("Caixa acumulado", W-marginX, y, {align:"right"}); y+=5;
+    doc.setFont("helvetica","normal");
+    proj.forEach(function(p){ doc.text("Mês "+p[0], marginX, y); doc.text(fmt(p[1]), 62, y, {align:"right"}); doc.text(fmt(p[2]), 122, y, {align:"right"}); doc.text(fmt(p[3]), W-marginX, y, {align:"right"}); y+=5.5; });
+    y+=4; doc.setFont("helvetica","bold"); doc.setFontSize(11); line("Caixa acumulado em 12 meses", fmt(cum));
+    y+=4;
+    doc.setFillColor(255,243,214); doc.setDrawColor(236,210,138);
+    var warn="Aviso: todos os valores deste relatório são estimativas de planejamento, calculadas a partir dos números informados no simulador. Não são cálculo oficial de imposto e não substituem a orientação de um contador.";
+    var warnLines=doc.splitTextToSize(warn, W-marginX*2-8);
+    var boxH=warnLines.length*5+8;
+    if(y+boxH>282){ doc.addPage(); y=18; }
+    doc.rect(marginX, y, W-marginX*2, boxH, "FD");
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(122,82,0);
+    doc.text(warnLines, marginX+4, y+6);
+    doc.save("relatorio-"+state.niche.id+".pdf");
+    if(toastEl) flash(toastEl, "Relatório em PDF baixado.");
+  }catch(e){ if(toastEl) flash(toastEl, "Não foi possível gerar o PDF agora — tente de novo."); }
+}
+var pdfBtn=document.getElementById("dashPdfBtn");
+if(pdfBtn) pdfBtn.addEventListener("click", generatePdfReport);
+renderStart(); renderPrice();
+
+/* ---------- summary / save / share ---------- */
+function simData(){
+  return { v:2, niche:state.niche.id, regime:state.regime, varMode:state.varMode, outroType:state.outroType,
+    revenue:num("revenue"), fixed:num("fixed"), varPct:num("varPct"), varBrl:num("varBrl"), proLabore:num("proLabore"), folha:num("folha"), growth:num("growth"),
+    breakdown: breakdown.map(function(b){ return [b[0], Math.round(b[1])]; }) };
+}
+function applySimData(d){
+  if(!d) return;
+  var n = NICHES.filter(function(x){ return x.id===d.niche; })[0] || NICHES[0];
+  state.niche = n; state.regime = d.regime||"simples"; state.varMode = d.varMode||"pct"; state.outroType = d.outroType||"servico";
+  els.outroBox.style.display = n.id==="outro" ? "block" : "none";
+  els.outroType.value = state.outroType;
+  renderNiches(); setVarMode(state.varMode);
+  els.revenue.value = d.revenue||0; els.fixed.value = d.fixed||0; els.varPct.value = d.varPct||0; els.varBrl.value = d.varBrl||0;
+  els.proLabore.value = d.proLabore||0; els.folha.value = d.folha||0; els.growth.value = d.growth!==undefined?d.growth:2;
+  els.formSub.textContent = n.desc; els.varHint.textContent = n.varHint;
+  breakdown = (d.breakdown && d.breakdown.length ? d.breakdown : n.fixedBreakdown).map(function(b){ return [b[0], b[1]]; });
+  renderBreakdown(); renderRegimes(); state.dirty = true; render();
+}
+function saveToHash(){
+  try{
+    var code = btoa(unescape(encodeURIComponent(JSON.stringify(simData()))));
+    if(window.history && history.replaceState) history.replaceState(null, "", "#s="+code);
+  }catch(e){}
+}
+function loadFromHash(){
+  try{
+    if(location.hash && location.hash.indexOf("#s=")===0){
+      var d = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+      applySimData(d); return true;
+    }
+  }catch(e){}
+  return false;
+}
+function summaryText(){
+  var revenue = num("revenue"), r = calc(state.regime, revenue), be = breakEven(revenue);
+  return "Simulação — "+state.niche.name+"\nRegime: "+regimeNameAtual()+"\nFaturamento mensal: "+fmt(revenue)
+    +"\nCustos fixos: "+fmt(r.fixed)+"\nCustos variáveis: "+fmt(r.varCost)+" ("+pct(r.varPct)+")\nPró-labore: "+fmt(r.proLabore)
+    +"\nImposto estimado: "+fmt(r.tax)+" ("+pct(r.taxRate)+")\nLucro líquido: "+fmt(r.profit)+"\nMargem líquida: "+pct(r.margin)
+    +"\nPonto de equilíbrio: "+(isFinite(be)?fmt(be):"não fecha com esses custos")+"\n(valores estimados para planejamento)";
+}
+function flash(elm, msg){ elm.textContent = msg; setTimeout(function(){ elm.textContent=""; }, 2800); }
+function copyText(t, elm, msg){
+  function done(){ flash(elm, msg); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(done, done); }
+  else { var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done(); }
+}
+document.getElementById("copyBtn").addEventListener("click", function(){ copyText(summaryText(), els.toast, "Resumo copiado."); });
+var dashToastEl = document.getElementById("dashToast");
+var dashCopyBtn = document.getElementById("dashCopyBtn");
+if(dashCopyBtn) dashCopyBtn.addEventListener("click", function(){ copyText(dashboardShareText(), dashToastEl, "Resumo copiado — pronto para colar onde quiser."); });
+var dashIgBtn = document.getElementById("dashIgBtn");
+if(dashIgBtn) dashIgBtn.addEventListener("click", function(){ copyText(dashboardShareText(), dashToastEl, "Resumo copiado — agora cole no Instagram (legenda, Stories ou Direct)."); });
+var dashInEl = document.getElementById("dashIn");
+if(dashInEl) dashInEl.addEventListener("click", function(){ copyText(dashboardShareText(), dashToastEl, "Resumo copiado — cole na sua publicação do LinkedIn."); });
+var dashJsonBtn = document.getElementById("dashJsonBtn");
+if(dashJsonBtn) dashJsonBtn.addEventListener("click", function(){ downloadSim(); flash(dashToastEl, "Arquivo da simulação baixado."); });
+var dashCodeBtn = document.getElementById("dashCodeBtn");
+if(dashCodeBtn) dashCodeBtn.addEventListener("click", function(){
+  var code = btoa(unescape(encodeURIComponent(JSON.stringify(simData()))));
+  copyText(code, dashToastEl, "Código copiado — cole em Restaurar em qualquer aparelho.");
+});
+
+document.getElementById("shareBtn").addEventListener("click", function(){
+  var code = btoa(unescape(encodeURIComponent(JSON.stringify(simData()))));
+  var sc = document.getElementById("shareCode"); if(sc) sc.value = code;
+  saveToHash();
+  openModal("shareModal");
+});
+document.getElementById("shareCopyBtn").addEventListener("click", function(){
+  var sc = document.getElementById("shareCode");
+  copyText(sc ? sc.value : "", document.getElementById("toast3"), "Código copiado — cole em “Restaurar” em qualquer aparelho.");
+});
+document.getElementById("shareDownloadBtn").addEventListener("click", function(){ downloadSim(); flash(document.getElementById("toast3"), "Arquivo da simulação baixado."); });
+function downloadSim(){
+  var blob = new Blob([JSON.stringify(simData(), null, 2)], {type:"application/json"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "simulacao-"+state.niche.id+".json"; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+document.getElementById("saveBtn").addEventListener("click", function(){ downloadSim(); flash(els.toast2, "Arquivo da simulação baixado."); });
+document.getElementById("restoreBtn").addEventListener("click", function(){
+  var raw = els.restoreCode.value.trim(); if(!raw){ flash(els.toast2, "Cole um código primeiro."); return; }
+  try{
+    var d;
+    try{ d = JSON.parse(decodeURIComponent(escape(atob(raw)))); }
+    catch(e){ d = JSON.parse(raw); }
+    applySimData(d); flash(els.toast2, "Simulação restaurada.");
+  }catch(e){ flash(els.toast2, "Código inválido — confira e tente de novo."); }
+});
+document.getElementById("resetBtn").addEventListener("click", function(){ applyPreset(); renderRegimes(); render(); });
+
+/* ---------- var mode ---------- */
+function setVarMode(m){
+  state.varMode = m;
+  els.varModePct.classList.toggle("active", m==="pct");
+  els.varModeBrl.classList.toggle("active", m==="brl");
+  els.varPctWrap.style.display = m==="pct" ? "block" : "none";
+  els.varBrlWrap.style.display = m==="brl" ? "block" : "none";
+}
+els.varModePct.addEventListener("click", function(){ setVarMode("pct"); state.dirty=true; render(); });
+els.varModeBrl.addEventListener("click", function(){
+  var revenue = num("revenue"); els.varBrl.value = Math.round(revenue * num("varPct")/100);
+  setVarMode("brl"); state.dirty=true; render();
+});
+els.varBrl.addEventListener("input", function(){
+  state.dirty = true;
+  var revenue = num("revenue");
+  if(revenue>0) els.varPct.value = Math.min(90, Math.round(num("varBrl")/revenue*100));
+  render();
+});
+
+/* ---------- events ---------- */
+function dirtyRender(){ state.dirty = true; render(); }
+els.revenue.addEventListener("input", dirtyRender);
+els.revenueRange.addEventListener("input", function(){ els.revenue.value = els.revenueRange.value; dirtyRender(); });
+els.fixed.addEventListener("input", function(){ state.dirty = true; syncBreakdownToTotal(); render(); });
+els.varPct.addEventListener("input", function(){
+  state.dirty = true;
+  els.varBrl.value = Math.round(num("revenue") * num("varPct")/100);
+  render();
+});
+els.proLabore.addEventListener("input", dirtyRender);
+els.folha.addEventListener("input", dirtyRender);
+els.growth.addEventListener("input", render);
+els.outroType.addEventListener("change", function(){ state.outroType = els.outroType.value; state.dirty = true; render(); });
+["wiPrice","wiFixed","wiVar","wiHire"].forEach(function(id){ els[id].addEventListener("input", render); });
+els.nicheSearch.addEventListener("input", function(){ state.nicheSearch = els.nicheSearch.value; renderNiches(); });
+
+/* ---------- tema claro / escuro ---------- */
+document.getElementById("themeBtn").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme")==="dark" ? "dark" : "light";
+  var next = cur==="dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try{ window.localStorage.setItem("sf-theme", next); }catch(e){}
+});
+
+/* ---------- janelas (modais) ---------- */
+var lastModalFocus = null;
+function openModal(id){
+  var ov = document.getElementById(id); if(!ov) return;
+  lastModalFocus = document.activeElement;
+  ov.hidden = false;
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(function(){ ov.classList.add("open"); });
+  var c = ov.querySelector(".modal-close");
+  if(c) setTimeout(function(){ try{ c.focus({preventScroll:true}); }catch(e){ c.focus(); } }, 50);
+}
+function closeModal(ov){
+  if(!ov) return;
+  ov.classList.remove("open");
+  document.body.style.overflow = "";
+  if(ov.id==="nicheModal") state.pendingNiche = null;
+  setTimeout(function(){ if(!ov.classList.contains("open")) ov.hidden = true; }, 190);
+  if(lastModalFocus && lastModalFocus.focus){ try{ lastModalFocus.focus({preventScroll:true}); }catch(e){} }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".modal-overlay"), function(ov){
+  ov.addEventListener("click", function(e){ if(e.target===ov) closeModal(ov); });
+  Array.prototype.forEach.call(ov.querySelectorAll("[data-close]"), function(b){
+    b.addEventListener("click", function(){ closeModal(ov); });
+  });
+});
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Escape") return;
+  var open = document.querySelector(".modal-overlay.open");
+  if(open) closeModal(open);
+});
+document.getElementById("taxDetailBtn").addEventListener("click", function(){ openModal("taxModal"); });
+document.getElementById("regimeHelpBtn").addEventListener("click", function(){ openModal("regimeModal"); });
+document.getElementById("cbsHelpBtn").addEventListener("click", function(){ openModal("cbsModal"); });
+
+/* ---------- barra fixa, passos e seções colapsáveis ---------- */
+function updateTopbar(profit){
+  var tn = document.getElementById("topNicheName");
+  if(tn) tn.textContent = state.niche.short;
+  var tp = document.getElementById("topProfit"), tw = document.getElementById("topProfitWrap");
+  if(tp && typeof profit === "number") animateNum(tp, profit, fmt);
+  if(tw && typeof profit === "number"){ tw.classList.toggle("pos", profit>=0); tw.classList.toggle("neg", profit<0); }
+}
+function stepsActive(){ return true; }
+var currentStep = 1, resultVisible = false;
+function updateFloatBtn(){
+  var btn = document.getElementById("floatResultBtn");
+  if(!btn) return;
+  var show = currentStep===2;
+  btn.classList.toggle("show", !!show);
+}
+function setStep(n, scroll){
+  var prevStep = currentStep;
+  currentStep = Math.max(1, Math.min(3, n));
+  if(currentStep!==prevStep && !reduceMotion){
+    document.body.classList.remove("step-anim-f","step-anim-b");
+    void document.body.offsetWidth;
+    document.body.classList.add(currentStep>prevStep ? "step-anim-f" : "step-anim-b");
+    setTimeout(function(){ document.body.classList.remove("step-anim-f","step-anim-b"); }, 340);
+  }
+  document.body.setAttribute("data-step", currentStep);
+  Array.prototype.forEach.call(document.querySelectorAll("#stepper .st"), function(el){
+    var s = parseInt(el.getAttribute("data-st"),10);
+    el.classList.toggle("active", s===currentStep);
+    el.classList.toggle("done", s<currentStep);
+  });
+  var back = document.getElementById("stepBackBtn"), next = document.getElementById("stepNextBtn"), lab = document.getElementById("stepNavLabel");
+  if(back) back.disabled = currentStep===1;
+  if(next) next.textContent = currentStep===3 ? "Refazer números" : (currentStep===2 ? "Ver resultado →" : "Avançar →");
+  if(lab) lab.textContent = "Passo "+currentStep+" de 3";
+  updateFloatBtn();
+  if(scroll) window.scrollTo({ top:0, behavior:"smooth" });
+}
+function setCollapse(id, open){
+  var sec = document.getElementById(id);
+  if(!sec) return;
+  sec.classList.toggle("open", !!open);
+  var btn = sec.querySelector(".collapse-toggle");
+  if(btn){
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    var lab = btn.querySelector(".ct-label");
+    if(lab) lab.textContent = open ? "Ocultar conteúdo" : "Mostrar conteúdo";
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll(".collapse-toggle"), function(btn){
+  btn.addEventListener("click", function(){
+    var sec = btn.closest(".collapsible");
+    if(sec) setCollapse(sec.id, !sec.classList.contains("open"));
+  });
+});
+document.getElementById("stepBackBtn").addEventListener("click", function(){ if(currentStep>1) setStep(currentStep-1, true); });
+document.getElementById("stepNextBtn").addEventListener("click", function(){ setStep(currentStep===3 ? 2 : currentStep+1, true); });
+document.getElementById("heroStartBtn").addEventListener("click", function(){
+  setStep(1, false);
+  var el = document.getElementById("nicheHead");
+  if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.getElementById("topTopBtn").addEventListener("click", function(){ window.scrollTo({ top:0, behavior:"smooth" }); });
+document.getElementById("topNicheBtn").addEventListener("click", function(){
+  if(stepsActive()) setStep(1, false);
+  var el = document.getElementById("nichePicker");
+  if(el) el.scrollIntoView({ behavior:"smooth", block:"center" });
+  setTimeout(function(){ setNicheOpen(true); }, 350);
+});
+document.getElementById("floatResultBtn").addEventListener("click", function(){
+  if(stepsActive()){ setStep(3, true); }
+  else { var el = document.getElementById("resultado"); if(el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }
+});
+Array.prototype.forEach.call(document.querySelectorAll(".top-nav a"), function(a){
+  a.addEventListener("click", function(e){
+    e.preventDefault();
+    var targetId = (a.getAttribute("href")||"").slice(1);
+    var openId = a.getAttribute("data-open");
+    if(openId) setCollapse(openId, true);
+    if(stepsActive()){
+      if(a.getAttribute("data-nav")==="step3") setStep(3, false);
+      else if(a.getAttribute("data-nav")==="simulador") setStep(2, false);
+    }
+    setTimeout(function(){
+      var el = document.getElementById(targetId);
+      if(el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    }, 60);
+  });
+});
+if("IntersectionObserver" in window){
+  var resEl = document.getElementById("resultado");
+  if(resEl) new IntersectionObserver(function(entries){
+    resultVisible = entries[0].isIntersecting;
+    updateFloatBtn();
+  }, { threshold: 0.15 }).observe(resEl);
+}
+window.addEventListener("resize", updateFloatBtn);
+document.body.setAttribute("data-step","1");
+
+renderNiches(); renderRegimes(); applyPreset(); updateRegimeHint();
+if(!loadFromHash()) render();
+setStep(1, false);
+</script>
+</body>
+</html>
