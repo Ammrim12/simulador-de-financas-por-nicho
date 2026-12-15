@@ -1,5 +1,12 @@
 # Simulador de Finanças por Nicho
 
+> **▶ Usar ao vivo:** https://simulador-de-financas-por-nicho.vercel.app/
+>
+> **O problema:** o dono de pequeno negócio raramente sabe quanto sobra de verdade depois do imposto — e cada nicho e regime muda a conta.
+> **O que eu fiz:** um simulador gratuito, sem cadastro, que em 3 passos mostra lucro, margem, ponto de equilíbrio e compara os 4 regimes, já incluindo as fases da Reforma Tributária.
+> **O que aprendi:** traduzir regra tributária (Fator R, anexos do Simples, CBS/IBS) em conta simples sem esconder as premissas — toda estimativa mostra a fonte e o aviso para validar com um contador.
+
+
 Simulador gratuito de finanças para pequenas empresas, por nicho, em 3 passos. Sem cadastro, sem login.
 
 ## O que ele faz
